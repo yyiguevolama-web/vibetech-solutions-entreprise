@@ -10,7 +10,6 @@ export async function POST(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const admins = (process.env.TEAM_ADMIN_EMAILS || "").split(",").map(v => v.trim().toLowerCase()).filter(Boolean);
     if (!url || !publicKey || !serviceKey) {
       return NextResponse.json({ error: "Configuration serveur incomplète. Contactez l'administrateur." }, { status: 503 });
     }
@@ -18,14 +17,28 @@ export async function POST(request: NextRequest) {
     const authClient = createClient(url, publicKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: { user }, error: authError } = await authClient.auth.getUser(token);
     if (authError || !user?.email) return NextResponse.json({ error: "Session invalide. Reconnectez-vous." }, { status: 401 });
-    if (!admins.includes(user.email.toLowerCase())) return NextResponse.json({ error: "Seul un administrateur autorisé peut inviter des membres." }, { status: 403 });
+
+    const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: profile, error: profileError } = await adminClient
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) return NextResponse.json({ error: "Impossible de vérifier les permissions du compte." }, { status: 500 });
+    if (profile?.role !== "admin") {
+      return NextResponse.json({ error: "Seul un administrateur peut inviter des membres." }, { status: 403 });
+    }
 
     const body = await request.json();
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
+    }
 
-    const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { error } = await adminClient.auth.admin.inviteUserByEmail(email, { redirectTo: `${request.nextUrl.origin}/equipe` });
+    const { error } = await adminClient.auth.admin.inviteUserByEmail(email, {
+      redirectTo: `${request.nextUrl.origin}/equipe`
+    });
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     return NextResponse.json({ ok: true });
   } catch {

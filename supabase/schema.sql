@@ -12,6 +12,16 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- Crée aussi les profils des comptes Auth déjà existants.
+insert into public.profiles (id, email, full_name)
+select
+  u.id,
+  u.email,
+  coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name')
+from auth.users u
+on conflict (id) do update
+  set email = excluded.email;
+
 create index if not exists profiles_role_idx on public.profiles(role);
 create index if not exists profiles_email_idx on public.profiles(lower(email));
 

@@ -866,3 +866,48 @@ main:has(.hero-faq) .button,main:has(.hero-faq) button{background:linear-gradien
 main:has(.hero-equipe) .button,main:has(.hero-equipe) button{background:linear-gradient(115deg,#344e9b,#5875ce)!important;box-shadow:0 8px 22px rgba(52,78,155,.24)!important}
 main:has(.hero-mon-espace) .button,main:has(.hero-mon-espace) button{background:linear-gradient(115deg,#236b82,#398eaa)!important;box-shadow:0 8px 22px rgba(35,107,130,.24)!important}
 main:has(>.hero) .button,main:has(>.hero) button{background:linear-gradient(115deg,#2864b8,#6254bd)!important;box-shadow:0 8px 22px rgba(40,100,184,.24)!important}
+
+
+/* Images individualisées : aucune photo commune répétée sur toutes les sections */
+main:has(.hero-agence) > .section,
+main:has(.hero-services) > .section,
+main:has(.hero-projets) > .section,
+main:has(.hero-methode) > .section,
+main:has(.hero-faq) > .section,
+main:has(.hero-equipe) > .section,
+main:has(.hero-mon-espace) > .section,
+main:has(>.hero) > .section{
+  background:rgba(248,250,255,.94)!important;
+  background-image:none!important;
+}
+
+/* Une photographie dédiée à chaque page, nette et sans flou */
+.pagehero.hero-agence{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-services{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-projets{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-methode{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-contact{background-image:linear-gradient(90deg,rgba(247,249,255,.38),rgba(247,249,255,.16)),url('https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-faq{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1453738773917-9c3eff1db985?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-equipe{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1900&q=90')!important}
+.pagehero.hero-mon-espace{background-image:linear-gradient(90deg,rgba(247,249,255,.42),rgba(247,249,255,.18)),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1900&q=90')!important}
+
+/* Chaque fonctionnalité conserve sa propre photo de couverture */
+.card .photo{
+  height:172px;
+  background-size:cover!important;
+  background-position:center!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  border-radius:18px 18px 0 0;
+}
+.card{
+  overflow:hidden;
+  padding-top:0;
+  background:rgba(255,255,255,.92)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.card h3,.card p{margin-left:0;margin-right:0}
+@media(max-width:600px){
+  .card .photo{height:185px}
+}

@@ -882,3 +882,46 @@ button,a{-webkit-tap-highlight-color:transparent}
 .progress-dashboard{display:grid;gap:22px}.progress-summary{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:30px;border-radius:24px;color:#fff;background:radial-gradient(circle at 85% 20%,#4267b9 0,transparent 34%),linear-gradient(120deg,#101e39,#203f72)}.progress-summary h2{font-size:clamp(24px,3vw,36px);max-width:620px;margin:9px 0}.progress-summary p{max-width:620px;color:#d3def0;line-height:1.7}.progress-summary .eyebrow{color:#a9c5ff}.progress-level{min-width:160px;padding:20px;border:1px solid #ffffff38;border-radius:18px;background:#ffffff12;display:grid;gap:8px;text-align:center}.progress-level strong{font-size:22px}.progress-level span{font-size:10px;letter-spacing:1.4px;color:#c8d7f0}.progress-level b{color:#f4d58a}.progress-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.progress-kpis article{padding:20px;border:1px solid var(--line);border-radius:17px;background:#fff;display:grid;gap:8px}.progress-kpis article span{font-size:10px;letter-spacing:1px;color:#77849a;font-weight:800}.progress-kpis article strong{font-size:30px;color:#1d3761}.progress-kpis article small{font-size:11px;color:#8994a6}.progress-courses{padding:24px}.progress-course-row{padding:18px 0;border-bottom:1px solid var(--line)}.progress-course-title,.progress-course-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.progress-course-title strong{display:block}.progress-course-title small{display:block;color:var(--muted);margin-top:5px}.progress-course-title>b{color:var(--blue)}.progress-track{height:9px;border-radius:10px;background:#e9eef7;overflow:hidden;margin:13px 0 9px}.progress-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#3269e8,#55c5b1)}.progress-course-foot{font-size:12px;color:var(--muted)}.progress-course-foot button{border:0;background:none;color:var(--blue);font-weight:800}.progress-done{color:#14805e;font-weight:800}.progress-tip{padding:22px;border-radius:18px;background:#eaf1ff;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.progress-tip p{flex:1;min-width:220px;margin:0;color:#53627a;font-size:13px;line-height:1.6}.ai-assistant{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}.ai-intro{padding:28px;border-radius:22px;color:white;background:linear-gradient(145deg,#132542,#294d82);min-height:260px}.ai-intro .eyebrow{color:#b8cdf4}.ai-intro h2{font-size:30px;line-height:1.15;margin:14px 0}.ai-intro p{color:#d4def0;line-height:1.7}.ai-topics{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.ai-topics span{font-size:11px;padding:8px 10px;border:1px solid #ffffff40;border-radius:30px;color:#e8efff}.ai-chat{border:1px solid var(--line);border-radius:22px;background:white;overflow:hidden;box-shadow:0 14px 40px #1427470b}.ai-chat-head{padding:18px 20px;border-bottom:1px solid var(--line);font-weight:800;display:flex;align-items:center;gap:9px}.ai-chat-head small{margin-left:auto;color:var(--muted);font-weight:500}.ai-status-dot{width:9px;height:9px;border-radius:50%;background:#26b58a;box-shadow:0 0 0 4px #e1f8f0}.ai-messages{padding:20px;display:grid;gap:14px;max-height:440px;min-height:260px;overflow:auto;background:#f8faff}.ai-message{max-width:88%;padding:13px 15px;border-radius:15px;background:white;border:1px solid #e6ebf4}.ai-message.user{justify-self:end;background:#eaf1ff;border-color:#d9e5ff}.ai-message>span{font-size:9px;letter-spacing:1px;color:#6d7e99;font-weight:900}.ai-message p{white-space:pre-wrap;line-height:1.65;font-size:13px;margin:6px 0 0}.ai-typing{font-size:12px;color:var(--muted)}.ai-compose{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}.ai-compose textarea{flex:1;resize:vertical;min-width:0;border:1px solid #dfe6f1;border-radius:12px;padding:12px;outline-color:#3269e8}.ai-compose button{align-self:stretch}.ai-privacy{display:block;padding:0 16px 14px;color:#8a95a8;font-size:10px}
 @media(max-width:900px){.progress-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-assistant{grid-template-columns:1fr}.progress-summary{align-items:flex-start}.progress-level{min-width:125px}}
 @media(max-width:560px){.progress-summary{padding:22px;display:grid}.progress-level{width:100%;grid-template-columns:1fr 1fr;align-items:center}.progress-level strong{grid-column:1/-1}.progress-kpis{gap:9px}.progress-kpis article{padding:14px}.progress-kpis article strong{font-size:25px}.progress-course-foot{align-items:flex-start;flex-direction:column}.progress-courses{padding:17px}.progress-tip{padding:18px}.ai-intro{padding:22px}.ai-intro h2{font-size:25px}.ai-compose{flex-direction:column}.ai-compose button{min-height:44px}.ai-chat-head{flex-wrap:wrap}.ai-chat-head small{width:100%;margin-left:18px}}
+
+
+/* Optimisations mobile finales : confort tactile, lisibilité et débordements */
+@media(max-width:650px){
+  html,body{max-width:100%;overflow-x:clip}
+  .shell{width:100%;min-width:0}
+  .main{min-width:0;padding-left:12px;padding-right:12px}
+  .side{padding-left:7px!important;padding-right:7px!important}
+  .side .nav{min-width:0;width:100%;gap:1px!important}
+  .side .nav button{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+  .side .nav button span,.side .nav button small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .panel,.course,.stat,.module-page-card,.module-detail-lesson,.ai-chat{min-width:0;max-width:100%}
+  .module-detail-lesson{padding:14px}
+  .module-lesson-content{overflow-wrap:anywhere;word-break:normal}
+  .youtube-player{overflow:hidden;border-radius:12px}
+  .youtube-player iframe{display:block;aspect-ratio:16/9;height:auto!important}
+  .module-page-card{padding:16px}
+  .module-page-card h3{font-size:16px;line-height:1.35}
+  .module-detail-footer{gap:8px}
+  .module-detail-footer .btn{min-width:0;padding:11px 8px;font-size:11px}
+  .exam-entry{align-items:stretch;gap:12px;padding:16px}
+  .exam-entry .btn{width:100%;min-height:44px}
+  .progress-course-title,.progress-course-foot{gap:8px;flex-wrap:wrap}
+  .progress-course-title strong{overflow-wrap:anywhere}
+  .ai-messages{padding:13px;max-height:55vh}
+  .ai-message{max-width:94%;overflow-wrap:anywhere}
+  .ai-compose textarea{font-size:16px;min-height:74px}
+  .authcard{width:100%;max-width:440px}
+  input,textarea,select{scroll-margin-bottom:100px}
+  button,.btn{touch-action:manipulation}
+}
+@media(max-width:380px){
+  .side .nav button{font-size:9px!important;padding-left:4px!important;padding-right:4px!important}
+  .home-domains{grid-template-columns:1fr 1fr!important}
+  .home-domains button{min-width:0}
+  .home-featured-card{grid-template-columns:100px minmax(0,1fr)!important}
+  .home-featured-body{min-width:0}
+  .home-featured-body h3{overflow-wrap:anywhere}
+}
+@media(min-width:651px) and (max-width:950px){
+  .home-domains,.home-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-welcome-row{grid-template-columns:minmax(0,1fr) minmax(240px,.8fr)}
+}

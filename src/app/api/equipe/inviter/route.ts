@@ -18,12 +18,19 @@ export async function POST(request: NextRequest) {
     const { data: { user }, error: authError } = await authClient.auth.getUser(token);
     if (authError || !user?.email) return NextResponse.json({ error: "Session invalide. Reconnectez-vous." }, { status: 401 });
 
-    const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: profile, error: profileError } = await adminClient
+    // Vérifier le rôle avec le jeton de l'utilisateur connecté.
+    // La policy RLS autorise chaque membre à lire son propre profil.
+    const userClient = createClient(url, publicKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } }
+    });
+    const { data: profile, error: profileError } = await userClient
       .from("profiles")
       .select("role")
       .eq("id", user.id)
       .maybeSingle();
+
+    const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
     if (profileError) return NextResponse.json({ error: "Impossible de vérifier les permissions du compte." }, { status: 500 });
     if (profile?.role !== "admin") {

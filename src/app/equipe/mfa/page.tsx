@@ -19,14 +19,20 @@ export default function AdminMfaPage(){
   if(!user){window.location.href="/equipe";return;}
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
   if(profile?.role!=="admin"){window.location.href="/equipe";return;}
-  const {data:factors}=await supabase.auth.mfa.listFactors();
-  const factor=factors?.totp.find(item=>item.status==="verified");
-  if(factor){
-   setFactorId(factor.id);
+  const {data:factors,error:factorsError}=await supabase.auth.mfa.listFactors();
+  if(factorsError){setMessage("Impossible de vérifier les facteurs MFA : "+factorsError.message);setLoading(false);return;}
+  const verified=factors?.totp.find(item=>item.status==="verified");
+  if(verified){
+   setFactorId(verified.id);
    const {data:aal}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
    if(aal?.currentLevel==="aal2"){window.location.href="/equipe";return;}
    setMessage("Saisissez le code à six chiffres de votre application d'authentification.");
   }else{
+   const pending=factors?.totp.find(item=>item.status!=="verified"&&item.friendly_name==="VibeTech Admin");
+   if(pending){
+    const {error:removeError}=await supabase.auth.mfa.unenroll({factorId:pending.id});
+    if(removeError){setMessage("Une ancienne configuration MFA inachevée doit être supprimée : "+removeError.message);setLoading(false);return;}
+   }
    const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"VibeTech Admin"});
    if(error){setMessage("Impossible de préparer la double authentification : "+error.message);}
    else{setFactorId(data.id);setQr(data.totp.qr_code);setSecret(data.totp.secret);setMessage("Scannez le QR code avec Google Authenticator, Microsoft Authenticator ou une application TOTP, puis saisissez le code.");

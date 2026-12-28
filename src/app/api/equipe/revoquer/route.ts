@@ -67,13 +67,25 @@ export async function POST(request: NextRequest) {
       return jsonError("Ce compte n’est pas un collaborateur actif révocable.", 404);
     }
 
+    // Désactive aussi l'authentification du compte : l'accès reste bloqué
+    // même si le collaborateur conserve un ancien navigateur ouvert.
+    const { error: banError } = await adminClient.auth.admin.updateUserById(memberId, {
+      ban_duration: "876000h"
+    });
+    if (banError) {
+      console.error("Team revoke: auth ban failed", banError.code);
+      return jsonError("Impossible d'invalider la connexion du collaborateur. Aucun changement de profil n'a été effectué.", 500);
+    }
+
     const { error: updateError } = await adminClient.from("profiles")
       .update({ invited: false }).eq("id", memberId).eq("role", "member");
     if (updateError) {
+      // Rollback du blocage Auth si la désactivation du profil échoue.
+      await adminClient.auth.admin.updateUserById(memberId, { ban_duration: "none" });
       console.error("Team revoke: profile update failed", updateError.code);
-      return jsonError("La révocation n’a pas pu être effectuée.", 500);
+      return jsonError("La révocation du profil a échoué. Le blocage temporaire a été annulé.", 500);
     }
-    return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, sessionsBlocked: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Team revoke: unexpected error", error);
     return jsonError("Une erreur inattendue est survenue.", 500);

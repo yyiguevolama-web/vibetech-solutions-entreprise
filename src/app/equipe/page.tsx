@@ -18,6 +18,7 @@ export default function TeamPage() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteTitle, setInviteTitle] = useState("Développeur web et mobile");
   const [teamMembers, setTeamMembers] = useState<Array<{id:string;email:string|null;full_name:string|null;job_title:string|null}>>([]);
+  const [revokingMemberId, setRevokingMemberId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [accessGranted, setAccessGranted] = useState(false);
@@ -35,7 +36,7 @@ export default function TeamPage() {
     setRole(profile?.role ?? null);
     setAccessGranted(allowed);
     if (allowed && profile?.role === "admin") {
-      const { data: members } = await supabase.from("profiles").select("id,email,full_name,job_title").eq("invited", true).order("email");
+      const { data: members } = await supabase.from("profiles").select("id,email,full_name,job_title").eq("invited", true).eq("role", "member").order("email");
       setTeamMembers(members || []);
     }
     setCheckingSession(false);
@@ -126,6 +127,35 @@ export default function TeamPage() {
     setBusy(false);
   }
 
+  async function revokeMember(memberId: string) {
+    if (!supabase || role !== "admin") return;
+    const member = teamMembers.find(item => item.id === memberId);
+    if (!member) return;
+    const label = member.full_name || member.email || "ce collaborateur";
+    if (!window.confirm(`Confirmer la révocation de l’accès de ${label} ? Cette personne ne pourra plus accéder à l’espace équipe ni aux projets.`)) return;
+    setRevokingMemberId(memberId);
+    setMessage("");
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch("/api/equipe/revoquer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+        body: JSON.stringify({ member_id: memberId })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setMessage(result.error || "Impossible de révoquer cet accès.");
+      } else {
+        setTeamMembers(current => current.filter(item => item.id !== memberId));
+        setMessage("Accès révoqué. Le compte ne peut plus accéder à l’espace équipe.");
+      }
+    } catch {
+      setMessage("Une erreur réseau empêche la révocation. Réessayez.");
+    } finally {
+      setRevokingMemberId(null);
+    }
+  }
+
   async function changeMemberTitle(memberId: string, jobTitle: string) {
     if (!supabase || role !== "admin") return;
     const { error } = await supabase.from("profiles").update({ job_title: jobTitle }).eq("id", memberId);
@@ -171,9 +201,12 @@ export default function TeamPage() {
             <p className="team-note">Attribuez à chaque membre le poste qui déterminera son espace professionnel.</p>
             {teamMembers.length === 0 ? <p>Aucun collaborateur invité pour le moment.</p> : teamMembers.map(member => <div key={member.id} style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(180px,1fr)",gap:12,alignItems:"center",margin:"12px 0"}}>
               <span><strong>{member.full_name || member.email || "Collaborateur"}</strong><small style={{display:"block",color:"#74809a"}}>{member.email}</small></span>
-              <select aria-label={"Poste de "+(member.email||"ce membre")} value={member.job_title || "Collaborateur"} onChange={e=>void changeMemberTitle(member.id,e.target.value)}>
-                {["Directeur technique","Chef de projet","Développeur web et mobile","Designer UI/UX","Responsable commercial","Responsable marketing et communication","Responsable administratif et financier","Testeur qualité (QA)","Collaborateur"].map(title=><option key={title} value={title}>{title}</option>)}
-              </select>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                <select aria-label={"Poste de "+(member.email||"ce membre")} value={member.job_title || "Collaborateur"} onChange={e=>void changeMemberTitle(member.id,e.target.value)}>
+                  {["Directeur technique","Chef de projet","Développeur web et mobile","Designer UI/UX","Responsable commercial","Responsable marketing et communication","Responsable administratif et financier","Testeur qualité (QA)","Collaborateur"].map(title=><option key={title} value={title}>{title}</option>)}
+                </select>
+                <button type="button" className="secondary" disabled={revokingMemberId === member.id || busy} onClick={()=>void revokeMember(member.id)}>{revokingMemberId === member.id ? "Révocation..." : "Révoquer l’accès"}</button>
+              </div>
             </div>)}
           </div>
           </> : <p className="team-note">Votre accès a été autorisé par invitation. Contactez l’administrateur pour toute demande.</p>}

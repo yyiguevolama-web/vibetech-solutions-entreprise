@@ -2,9 +2,35 @@ import "./globals.css";
 import Link from "next/link";
 import MobileNavigation from "../components/MobileNavigation";
 
+const siteUrl = "https://vibetech-solutions-enterprise.onrender.com";
+
 export const metadata = {
-  title: "VibeTech Solutions Enterprise",
-  description: "Votre vision. Notre expertise. Un impact réel."
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "VibeTech Solutions Enterprise",
+    template: "%s | VibeTech Solutions"
+  },
+  description: "VibeTech Solutions accompagne les entreprises dans leurs projets numériques : développement web et mobile, solutions digitales et accompagnement technique.",
+  applicationName: "VibeTech Solutions Enterprise",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    url: siteUrl,
+    siteName: "VibeTech Solutions Enterprise",
+    title: "VibeTech Solutions Enterprise",
+    description: "Votre vision. Notre expertise. Un impact réel."
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VibeTech Solutions Enterprise",
+    description: "Votre vision. Notre expertise. Un impact réel."
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true }
+  }
 };
 
 const links: [string, string][] = [

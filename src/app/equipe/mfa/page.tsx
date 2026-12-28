@@ -28,10 +28,10 @@ export default function AdminMfaPage(){
    if(aal?.currentLevel==="aal2"){window.location.href="/equipe";return;}
    setMessage("Saisissez le code à six chiffres de votre application d'authentification.");
   }else{
-   const pending=factors?.totp.find(item=>item.status!=="verified"&&item.friendly_name==="VibeTech Admin");
-   if(pending){
+   const pendingFactors=(factors?.totp??[]).filter(item=>item.status!=="verified");
+   for(const pending of pendingFactors){
     const {error:removeError}=await supabase.auth.mfa.unenroll({factorId:pending.id});
-    if(removeError){setMessage("Une ancienne configuration MFA inachevée doit être supprimée : "+removeError.message);setLoading(false);return;}
+    if(removeError){setMessage("Une ancienne configuration MFA inachevée n'a pas pu être nettoyée : "+removeError.message);setLoading(false);return;}
    }
    const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"VibeTech Admin"});
    if(error){setMessage("Impossible de préparer la double authentification : "+error.message);}

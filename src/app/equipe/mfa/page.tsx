@@ -19,8 +19,8 @@ export default function AdminMfaPage(){
   if(!user){window.location.href="/equipe";return;}
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).maybeSingle();
   if(profile?.role!=="admin"){window.location.href="/equipe";return;}
-  const {data:{totp}}=await supabase.auth.mfa.listFactors();
-  const factor=totp.find(item=>item.status==="verified");
+  const {data:factors}=await supabase.auth.mfa.listFactors();
+  const factor=factors?.totp.find(item=>item.status==="verified");
   if(factor){
    setFactorId(factor.id);
    const {data:aal}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

@@ -223,3 +223,86 @@ body{background:radial-gradient(ellipse at 88% 0%,#e7efff 0,transparent 32%),#f3
   .mobile-rewards strong{font-size:12px}
   .side .nav button{font-size:9px!important}
 }
+
+
+/* Mobile = same product interface as desktop, responsively rearranged */
+@media(max-width:650px){
+  body{padding-bottom:0!important;background:var(--bg)!important}
+  .side{
+    position:sticky!important;inset:auto!important;top:0!important;bottom:auto!important;
+    z-index:100!important;width:100%!important;height:auto!important;min-height:0!important;
+    padding:12px 14px 10px!important;display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;gap:9px!important;
+    background:#111d35!important;border:0!important;border-bottom:1px solid #2a3852!important;
+    border-radius:0!important;box-shadow:0 8px 24px #0b17301c!important
+  }
+  .side .brand{display:flex!important;font-size:18px!important;min-height:38px}
+  .side .navlabel{display:block!important;margin:5px 4px 0!important;font-size:9px!important}
+  .side .sidefoot{display:none!important}
+  .side .nav{
+    display:flex!important;flex:0 0 auto!important;justify-content:flex-start!important;
+    align-items:center!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    max-width:100%!important;padding:2px 1px 6px!important;margin:0!important;
+    border:0!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch
+  }
+  .side .nav button{
+    display:block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;
+    min-height:42px!important;margin:0!important;padding:10px 13px!important;
+    border:1px solid #34435d!important;border-radius:11px!important;
+    background:transparent!important;color:#bdc9dc!important;font-size:12px!important;
+    font-weight:700!important;line-height:1.2!important;text-align:left!important;
+    white-space:nowrap!important
+  }
+  .side .nav button:before{content:none!important;display:none!important}
+  .side .nav button.active{background:#263957!important;border-color:#6689d8!important;color:#fff!important}
+  .side .nav:nth-of-type(2){border:0!important;margin:0!important;padding:2px 1px 6px!important}
+  .main{padding:18px 14px 30px!important;width:100%!important;max-width:1500px!important}
+  .top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:18px!important}
+  .top>div:last-child{width:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:8px!important}
+  .top>div:last-child .actions{width:auto!important;display:flex!important;grid-template-columns:none!important;gap:7px!important}
+  .top>div:last-child .actions .btn,.top>div:last-child>.btn{min-height:40px!important;padding:9px 11px!important;font-size:12px!important}
+  .avatar{width:36px!important;height:36px!important;flex:0 0 36px!important}
+  .h1{font-size:clamp(22px,5vw,29px)!important}
+  .mobile-app-home{display:none!important}
+  .academy-hero{display:flex!important;position:relative!important;min-height:350px!important;padding:28px 20px 58px!important;border-radius:20px!important;margin-bottom:18px!important}
+  .academy-hero:before{background:linear-gradient(100deg,#0b1830f2 0%,#102746dc 65%,#102746a8 100%),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85") center/cover!important}
+  .academy-hero h2{font-size:clamp(30px,7vw,39px)!important;letter-spacing:-1px!important}
+  .academy-hero-copy>p{font-size:13px!important;max-width:34ch}
+  .hero-actions{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important}
+  .hero-primary{min-height:45px!important;padding:11px 13px!important;font-size:12px!important}
+  .hero-orbit{width:145px!important;height:145px!important;top:auto!important;bottom:42px!important;right:8px!important;transform:scale(.72)!important;transform-origin:bottom right!important;opacity:.9}
+  .hero-bottom{left:18px!important;right:18px!important;bottom:13px!important;font-size:7px!important}
+  .hero-bottom span:last-child{display:block!important}
+  .motivation-strip{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:13px!important;margin-bottom:16px!important}
+  .motivation-intro strong{font-size:13px!important}
+  .motivation-intro p{font-size:10px!important}
+  .motivation-pill{width:auto!important;white-space:normal!important;font-size:8px!important;padding:9px!important}
+  .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:16px 0 20px!important}
+  .stat{padding:13px!important}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  .courseart{min-height:125px!important}
+  .coursebody{padding:13px!important}
+  .coursebody h3{font-size:15px!important}
+  .coursebody .btn{width:100%!important;min-height:43px!important}
+  .module-hero{min-height:165px!important;padding:20px!important;border-radius:17px!important}
+  .catalog-tools{grid-template-columns:minmax(0,2fr) minmax(130px,1fr)!important;gap:8px!important}
+  .catalog-tools .field{margin-bottom:12px!important}
+  .manage-row{align-items:flex-start!important;flex-direction:column!important}
+  .manage-row .actions{width:100%!important;display:flex!important;flex-wrap:wrap!important}
+  .manage-row .actions button{flex:1 1 120px!important}
+  .content-columns{grid-template-columns:1fr!important}
+  .auth-fields{grid-template-columns:1fr!important}
+}
+@media(max-width:420px){
+  .top{align-items:flex-start!important}
+  .top>div:last-child .actions{flex-direction:column!important}
+  .top>div:last-child .actions .btn{width:100%!important}
+  .academy-hero{min-height:370px!important}
+  .academy-hero h2{font-size:30px!important}
+  .hero-orbit{opacity:.55!important;transform:scale(.58)!important}
+  .hero-bottom span:last-child{display:none!important}
+  .motivation-strip{align-items:flex-start!important;flex-direction:column!important}
+  .motivation-pill{width:100%!important}
+  .grid{grid-template-columns:1fr!important}
+  .catalog-tools{grid-template-columns:1fr!important;gap:0!important}
+}

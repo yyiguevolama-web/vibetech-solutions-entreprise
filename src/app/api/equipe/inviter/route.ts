@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     const userClient = createClient(url, publicKey, {
       auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: \`Bearer \${token}\` } }
+      global: { headers: { Authorization: `Bearer ${token}` } }
     });
     const { data: profile, error: profileError } = await userClient
       .from("profiles").select("role").eq("id", user.id).maybeSingle();
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
 
     const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: invited, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
-      redirectTo: \`\${request.nextUrl.origin}/equipe\`
+      redirectTo: `${request.nextUrl.origin}/equipe`
     });
     if (inviteError || !invited.user) {
       console.error("Team invite: Supabase invitation failed", inviteError?.code);

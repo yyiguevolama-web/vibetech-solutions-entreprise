@@ -187,3 +187,26 @@ create policy "Team members can delete tasks" on public.project_tasks for delete
 
 grant execute on function public.is_team_member() to authenticated;
 grant select, insert, update, delete on public.projects, public.project_tasks to authenticated;
+
+
+-- Accès contrôlé à l'annuaire interne pour l'assignation des tâches.
+-- Seuls les collaborateurs autorisés peuvent consulter les profils des membres invités.
+drop policy if exists "Team members can view invited collaborator profiles" on public.profiles;
+create policy "Team members can view invited collaborator profiles"
+on public.profiles for select
+to authenticated
+using (
+  public.is_team_member()
+  and (invited = true or role = 'admin')
+);
+
+-- Mise à jour automatique des dates de modification.
+drop trigger if exists projects_set_updated_at on public.projects;
+create trigger projects_set_updated_at
+before update on public.projects
+for each row execute function public.set_updated_at();
+
+drop trigger if exists project_tasks_set_updated_at on public.project_tasks;
+create trigger project_tasks_set_updated_at
+before update on public.project_tasks
+for each row execute function public.set_updated_at();

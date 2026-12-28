@@ -6,7 +6,7 @@ export async function POST(request:NextRequest){
   const token=authorization.startsWith("Bearer ")?authorization.slice(7):"";
   if(!token)return NextResponse.json({error:"Connecte-toi pour utiliser l’assistant."},{status:401});
   const supabaseUrl=process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseAnon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   const apiKey=process.env.OPENAI_API_KEY;
   if(!supabaseUrl||!supabaseAnon)return NextResponse.json({error:"Configuration Supabase incomplète côté serveur."},{status:503});
   const identity=await fetch(supabaseUrl+"/auth/v1/user",{headers:{apikey:supabaseAnon,Authorization:"Bearer "+token},cache:"no-store"});

@@ -1,0 +1,81 @@
+/* VibeTech Academy — accueil photographique et surfaces vitrées */
+:root{
+  --vt-glass:rgba(255,255,255,.84);
+  --vt-glass-strong:rgba(255,255,255,.93);
+  --vt-glass-border:rgba(255,255,255,.72);
+}
+html,body{min-height:100%}
+body{
+  background:
+    linear-gradient(125deg,rgba(239,245,255,.90),rgba(244,247,253,.82)),
+    url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2200&q=88") center center/cover fixed!important;
+  background-color:#edf3fc!important;
+}
+.shell{background:transparent!important}
+.main{position:relative;isolation:isolate}
+.main:before{
+  content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(239,245,255,.34),rgba(233,241,253,.18));
+}
+.side{
+  background:rgba(13,27,51,.91)!important;
+  border-right:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.panel,.stat,.course,.auth-inline,.authcard,.ai-chat,.progress-kpis article,
+.home-metrics>div,.home-featured-card,.home-domains button,.motivation-strip,
+.progress-courses,.module-detail-nav,.module-detail-lesson,.lesson,.manage-row{
+  background:var(--vt-glass)!important;
+  border:1px solid var(--vt-glass-border)!important;
+  box-shadow:0 12px 34px rgba(24,48,83,.09)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.panel,.auth-inline,.progress-courses{border-radius:20px}
+.course{overflow:hidden}
+.coursebody{background:rgba(255,255,255,.78)}
+.field,.catalog-tools .field,.ai-compose textarea{
+  background:rgba(255,255,255,.91)!important;
+  border:1px solid rgba(172,190,218,.58)!important;
+  box-shadow:inset 0 1px 2px rgba(23,48,82,.035);
+}
+.field:focus,.ai-compose textarea:focus{
+  outline:2px solid rgba(70,117,214,.24);border-color:#7899dc!important;
+}
+.btn.secondary{
+  background:rgba(231,239,252,.88)!important;
+  border:1px solid rgba(180,199,230,.55)!important;
+}
+.academy-hero,.module-hero,.progress-summary,.ai-intro,.home-bottom-banner{
+  box-shadow:0 22px 54px rgba(12,34,65,.19)!important;
+}
+.home-welcome-row{
+  background:rgba(255,255,255,.78)!important;
+  border-color:rgba(255,255,255,.82)!important;
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+}
+.home-visual-card{isolation:isolate}
+.notice,.preview-note{backdrop-filter:blur(8px)}
+@media(max-width:950px){
+  body{background-attachment:scroll!important}
+  .side{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+}
+@media(max-width:650px){
+  body{background:
+    linear-gradient(145deg,rgba(239,245,255,.91),rgba(242,246,253,.87)),
+    url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85") center top/cover fixed!important}
+  .side{
+    background:rgba(255,255,255,.91)!important;
+    border:1px solid rgba(255,255,255,.8)!important;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  }
+  .panel,.stat,.course,.auth-inline,.progress-courses,.ai-chat{
+    background:rgba(255,255,255,.88)!important;
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  .panel,.stat,.course,.auth-inline,.authcard,.ai-chat,.progress-kpis article,
+  .home-metrics>div,.home-featured-card,.home-domains button,.motivation-strip,
+  .progress-courses,.module-detail-nav,.module-detail-lesson,.lesson,.manage-row{
+    backdrop-filter:none!important;background:#fff!important;
+  }
+}

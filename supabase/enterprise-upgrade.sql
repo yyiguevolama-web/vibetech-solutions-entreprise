@@ -102,7 +102,10 @@ begin
   values (actor_value, tg_argv[0], entity_id_value, action_value,
     case when tg_op = 'DELETE' then jsonb_build_object('name',coalesce(to_jsonb(old)->>'name',to_jsonb(old)->>'title'))
     else jsonb_build_object('name',coalesce(to_jsonb(new)->>'name',to_jsonb(new)->>'title')) end);
-  return case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
 end;
 $$;
 drop trigger if exists projects_activity_log on public.projects;

@@ -12,7 +12,10 @@ export default function AdminMfaPage(){
  const [code,setCode]=useState("");
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
- const qrImage=qr.trim().startsWith("<svg")?`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`:qr;
+ const [qrImageError,setQrImageError]=useState(false);
+ const qrSource=qr.trim();
+ const svgStart=qrSource.indexOf("<svg");
+ const qrImage=svgStart>=0?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qrSource.slice(svgStart)):qrSource;
  useEffect(()=>{void init();},[]);
  async function init(){
   if(!supabase){setMessage("Configuration Supabase manquante.");setLoading(false);return;}
@@ -27,7 +30,7 @@ export default function AdminMfaPage(){
    setFactorId(verified.id);
    const {data:aal}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
    if(aal?.currentLevel==="aal2"){window.location.href="/equipe";return;}
-   setMessage("Saisissez le code à six chiffres de votre application d'authentification.");
+   setMessage("La double authentification est déjà activée. Le QR code ne s’affiche qu’à la première configuration : saisissez le code à six chiffres de votre application d’authentification.");
   }else{
    const pendingFactors=(factors?.totp??[]).filter(item=>item.status!=="verified");
    for(const pending of pendingFactors){
@@ -36,7 +39,7 @@ export default function AdminMfaPage(){
    }
    const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"VibeTech Admin"});
    if(error){setMessage("Impossible de préparer la double authentification : "+error.message);}
-   else{setFactorId(data.id);setQr(data.totp.qr_code);setSecret(data.totp.secret);setMessage("Scannez le QR code avec Google Authenticator, Microsoft Authenticator ou une application TOTP, puis saisissez le code.");
+   else{setFactorId(data.id);setQr(data.totp.qr_code);setSecret(data.totp.secret);setQrImageError(false);setMessage("Scannez le QR code avec Google Authenticator, Microsoft Authenticator ou une application TOTP, puis saisissez le code.");
    }
   }
   setLoading(false);
@@ -52,6 +55,6 @@ export default function AdminMfaPage(){
  }
  if(loading)return <main><section className="section"><div className="team-card">Préparation de la sécurité administrateur…</div></section></main>;
  return <main><section className="pagehero"><span className="eyebrow">Protection administrateur</span><h1>Double authentification.</h1><p>Une deuxième preuve est nécessaire pour accéder aux fonctions d'administration de VibeTech.</p></section>
- <section className="section"><div className="team-panel"><div className="team-card"><h2>Vérification de sécurité</h2><p>{message}</p>{qr&&<div className="mfa-qr"><img className="mfa-qr-image" alt="QR code de configuration TOTP" src={qrImage} loading="eager" decoding="async"/><p>Clé de secours : <strong>{secret}</strong></p><small>Conservez cette clé dans un endroit sûr. Ne la partagez jamais.</small></div>}
+<img className="mfa-qr-image" alt="QR code de configuration TOTP" src={qrImage} loading="eager" decoding="async" onError={()=>setQrImageError(true)}/>{qrImageError&&<p role="status">Le QR code ne peut pas être affiché sur cet appareil. Utilisez la clé de configuration ci-dessous dans votre application d’authentification.</p>}
  <form className="team-form" onSubmit={verify}><label htmlFor="mfa-code">Code d'authentification</label><input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="000000"/><button className="button" disabled={busy||!factorId}>{busy?"Vérification…":"Valider et continuer"}</button></form><p><Link className="secondary" href="/equipe">Retour à la connexion</Link></p></div></div></section></main>;
 }

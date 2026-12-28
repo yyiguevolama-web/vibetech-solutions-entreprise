@@ -24,6 +24,7 @@ on conflict (id) do update
   set email = excluded.email;
 
 alter table public.profiles add column if not exists invited boolean not null default false;
+alter table public.profiles add column if not exists job_title text not null default 'Collaborateur';
 
 create index if not exists profiles_role_idx on public.profiles(role);
 create index if not exists profiles_email_idx on public.profiles(lower(email));

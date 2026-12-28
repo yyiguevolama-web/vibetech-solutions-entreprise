@@ -191,7 +191,7 @@ export default function TeamPage() {
   }
 
   return <main>
-    <section className="pagehero">
+    <section className="pagehero hero-equipe">
       <span className="eyebrow">Espace privé · VibeTech</span>
       <h1>L'espace de votre équipe.</h1>
       <p>Un environnement réservé aux collaborateurs. Les comptes sont créés par invitation d'un administrateur.</p>

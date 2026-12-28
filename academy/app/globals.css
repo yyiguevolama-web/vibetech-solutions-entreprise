@@ -386,3 +386,10 @@ body{background:radial-gradient(ellipse at 88% 0%,#e7efff 0,transparent 32%),#f3
  .mobile-rewards>div{padding:9px 6px}
  .mobile-rewards strong{font-size:11px}
 }
+
+/* Lecteur vidéo YouTube intégré aux leçons */
+.youtube-player{width:min(100%,860px);margin:16px 0 10px;display:grid;gap:8px}
+.youtube-player iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;min-height:220px;border:0;border-radius:16px;background:#0b1424;box-shadow:0 12px 30px #10213a20}
+.youtube-player a{width:max-content;color:#3269e8;font-size:12px;font-weight:800;text-decoration:none}
+.youtube-player a:hover{text-decoration:underline}
+@media(max-width:650px){.youtube-player{width:100%;margin:12px 0}.youtube-player iframe{min-height:0;border-radius:12px}}

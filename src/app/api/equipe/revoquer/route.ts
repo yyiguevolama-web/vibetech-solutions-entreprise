@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+function hasVerifiedMfaLevel(token: string) {
+  try {
+    // The JWT is first validated with Supabase auth.getUser(token).
+    // Its signed AAL claim is therefore safe to use for this authorization check.
+    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    return payload.aal === "aal2";
+  } catch {
+    return false;
+  }
+}
+
 function jsonError(error: string, status: number) {
   return NextResponse.json({ error }, {
     status,
@@ -42,6 +53,7 @@ export async function POST(request: NextRequest) {
     const authClient = createClient(url, publicKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: { user }, error: authError } = await authClient.auth.getUser(token);
     if (authError || !user) return jsonError("Session invalide. Reconnectez-vous.", 401);
+    if (!hasVerifiedMfaLevel(token)) return jsonError("Validation MFA administrateur requise.", 403);
 
     const userClient = createClient(url, publicKey, {
       auth: { persistSession: false, autoRefreshToken: false },
@@ -85,7 +97,7 @@ export async function POST(request: NextRequest) {
       console.error("Team revoke: profile update failed", updateError.code);
       return jsonError("La révocation du profil a échoué. Le blocage temporaire a été annulé.", 500);
     }
-    return NextResponse.json({ ok: true, sessionsBlocked: true }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: true, accessRevoked: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Team revoke: unexpected error", error);
     return jsonError("Une erreur inattendue est survenue.", 500);

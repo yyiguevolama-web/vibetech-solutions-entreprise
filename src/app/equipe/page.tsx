@@ -16,6 +16,7 @@ export default function TeamPage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteTitle, setInviteTitle] = useState("Développeur web et mobile");
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [accessGranted, setAccessGranted] = useState(false);
@@ -27,7 +28,7 @@ export default function TeamPage() {
   async function verifyAccess(user: { id: string; email?: string }) {
     if (!supabase) return false;
     const { data: profile, error } = await supabase.from("profiles")
-      .select("role, invited").eq("id", user.id).maybeSingle();
+      .select("role, invited, job_title").eq("id", user.id).maybeSingle();
     const allowed = !error && (profile?.role === "admin" || (profile?.role === "member" && profile?.invited === true));
     setUserEmail(user.email ?? null);
     setRole(profile?.role ?? null);
@@ -112,11 +113,11 @@ export default function TeamPage() {
     const response = await fetch("/api/equipe/inviter", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
-      body: JSON.stringify({ email: inviteEmail })
+      body: JSON.stringify({ email: inviteEmail, job_title: inviteTitle })
     });
     const result = await response.json();
     setMessage(response.ok ? "Invitation envoyée. Le membre recevra un e-mail pour activer son compte." : (result.error || "Impossible d'envoyer l'invitation."));
-    if (response.ok) setInviteEmail("");
+    if (response.ok) { setInviteEmail(""); setInviteTitle("Développeur web et mobile"); }
     setBusy(false);
   }
 
@@ -141,11 +142,16 @@ export default function TeamPage() {
         userEmail && accessGranted && mode !== "reset" ? <div className="team-card">
           <span className="eyebrow">Session active</span><h2>Bienvenue dans l'équipe.</h2>
           <p>Connecté en tant que <strong>{userEmail}</strong></p>
-          <Link className="button team-project-link" href="/equipe/projets">Ouvrir la gestion des projets →</Link>
+          <Link className="button team-project-link" href="/equipe/mon-espace">Ouvrir mon espace professionnel →</Link>
+          <Link className="secondary team-project-link" href="/equipe/projets">Voir les projets de toute l’équipe →</Link>
           {role === "admin" ? <><p className="team-note">Vous êtes administrateur : vous pouvez inviter de nouveaux collaborateurs.</p>
           <form className="contact team-form" onSubmit={sendInvitation}>
             <label htmlFor="invite-email">Adresse e-mail du nouveau membre</label>
             <input id="invite-email" type="email" required value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="collegue@exemple.com"/>
+            <label htmlFor="invite-title">Poste dans l’entreprise</label>
+            <select id="invite-title" required value={inviteTitle} onChange={e=>setInviteTitle(e.target.value)}>
+              {["Directeur technique","Chef de projet","Développeur web et mobile","Designer UI/UX","Responsable commercial","Responsable marketing et communication","Responsable administratif et financier","Testeur qualité (QA)","Collaborateur"].map(title=><option key={title} value={title}>{title}</option>)}
+            </select>
             <button className="button" disabled={busy}>{busy ? "Envoi..." : "Envoyer une invitation"}</button>
           </form></> : <p className="team-note">Votre accès a été autorisé par invitation. Contactez l’administrateur pour toute demande.</p>}
           <button className="secondary team-logout" onClick={signOut}>Se déconnecter</button>

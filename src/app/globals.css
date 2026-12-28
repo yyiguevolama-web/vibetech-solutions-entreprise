@@ -727,3 +727,19 @@ footer a{color:#cce9ff}
  .quote-form{padding:22px 17px;border-radius:20px}
  .quote-points{font-size:14px}
 }
+
+
+/* Devis : photographie réelle sans dégradé coloré en arrière-plan */
+.quote-section{
+ background-image:url('https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=2000&q=90')!important;
+ background-color:#24324a!important;
+ background-position:center 48%!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+}
+.quote-section:before{display:none!important;content:none!important}
+.quote-intro h2,.quote-intro>p,.quote-points{ text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.quote-intro .eyebrow{background:rgba(20,30,48,.48);border-color:rgba(255,255,255,.45)}
+@media(max-width:600px){
+ .quote-section{background-position:58% center!important}
+}

@@ -696,3 +696,88 @@ button,a{-webkit-tap-highlight-color:transparent}
   .top>div:last-child .btn{font-size:10px!important;padding:7px 8px!important}
   .side .nav button{font-size:10px!important;padding:8px 9px!important}
 }
+
+
+/* VibeTech Academy — photographic backgrounds across desktop and mobile */
+.academy-hero:before{
+  background-image:
+    linear-gradient(100deg,rgba(7,20,42,.96) 0%,rgba(12,35,67,.82) 48%,rgba(12,35,67,.25) 100%),
+    url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=88");
+  opacity:1;
+  background-position:center;
+  background-size:cover;
+}
+.module-hero{
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(255,255,255,.12);
+}
+.module-hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(90deg,rgba(8,22,45,.86),rgba(8,22,45,.22));
+}
+.courseart{
+  background-size:cover!important;
+  background-position:center!important;
+  position:relative;
+  isolation:isolate;
+}
+.courseart:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(0deg,rgba(5,17,36,.18),transparent 75%);
+  pointer-events:none;
+}
+@media(max-width:650px){
+  .mobile-welcome{
+    position:relative;
+    isolation:isolate;
+    min-height:190px;
+    overflow:hidden;
+    border-radius:20px;
+    padding:22px 19px;
+    margin:3px 0 15px;
+    align-items:flex-start;
+    background:
+      linear-gradient(105deg,rgba(8,24,49,.94) 0%,rgba(15,43,78,.78) 62%,rgba(15,43,78,.36) 100%),
+      url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85") center/cover;
+    box-shadow:0 14px 32px rgba(14,37,70,.18);
+  }
+  .mobile-welcome>div:first-child{position:relative;z-index:1;max-width:78%}
+  .mobile-welcome span{color:#b8d8ff!important;letter-spacing:1.3px}
+  .mobile-welcome h2{color:#fff!important;font-size:26px;line-height:1.12;margin:10px 0}
+  .mobile-welcome p{color:#e0eaf7!important;font-size:12px;line-height:1.55}
+  .mobile-avatar{
+    position:relative;z-index:1;
+    border:1px solid rgba(255,255,255,.4);
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+    background:linear-gradient(145deg,#73a9ff,#8973ed);
+  }
+  .mobile-rewards>div{
+    background:linear-gradient(145deg,#fff,#f1f6ff);
+    border-color:#dfe9f8;
+  }
+  .mobile-daily{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    background:
+      linear-gradient(105deg,rgba(12,37,69,.96),rgba(30,76,125,.86)),
+      url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1100&q=85") center/cover;
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .module-hero{
+    min-height:170px!important;
+    background-position:center!important;
+    box-shadow:0 12px 28px rgba(15,37,70,.16);
+  }
+  .courseart{min-height:145px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  .mobile-welcome,.mobile-daily,.module-hero,.course{transition:box-shadow .2s ease,transform .2s ease}
+}

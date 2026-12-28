@@ -813,3 +813,56 @@ main:has(>.hero) > .section:nth-of-type(3){
     background:rgba(255,255,255,.84)!important;
   }
 }
+
+
+/* Réglage visibilité des photographies : images nettes, voile léger */
+.pagehero[class*="hero-"]::before{
+  background:linear-gradient(105deg,rgba(248,250,255,.58) 0%,rgba(248,250,255,.40) 52%,rgba(248,250,255,.22) 100%)!important;
+}
+.hero{
+  background-image:linear-gradient(105deg,rgba(232,241,255,.62),rgba(244,234,255,.40) 52%,rgba(225,250,248,.20)),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=90')!important;
+}
+main:has(>.hero) > .hero{
+  background-image:linear-gradient(105deg,rgba(232,241,255,.64),rgba(244,234,255,.42) 52%,rgba(225,250,248,.22)),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=90')!important;
+}
+main:has(.hero-agence) .pagehero:before,
+main:has(.hero-services) .pagehero:before,
+main:has(.hero-projets) .pagehero:before,
+main:has(.hero-methode) .pagehero:before,
+main:has(.hero-contact) .pagehero:before,
+main:has(.hero-faq) .pagehero:before,
+main:has(.hero-equipe) .pagehero:before,
+main:has(.hero-mon-espace) .pagehero:before{
+  opacity:1;
+}
+main:has(.hero-agence) > .section{background-image:linear-gradient(rgba(245,248,255,.48),rgba(245,248,255,.48)),url("https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(.hero-services) > .section{background-image:linear-gradient(rgba(245,248,255,.46),rgba(245,248,255,.46)),url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(.hero-projets) > .section{background-image:linear-gradient(rgba(245,248,255,.46),rgba(245,248,255,.46)),url("https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(.hero-methode) > .section{background-image:linear-gradient(rgba(245,248,255,.48),rgba(245,248,255,.48)),url("https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(.hero-faq) > .section{background-image:linear-gradient(rgba(245,248,255,.5),rgba(245,248,255,.5)),url("https://images.unsplash.com/photo-1453738773917-9c3eff1db985?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(.hero-equipe) > .section{background-image:linear-gradient(rgba(245,248,255,.48),rgba(245,248,255,.48)),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(.hero-mon-espace) > .section{background-image:linear-gradient(rgba(245,248,255,.48),rgba(245,248,255,.48)),url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(>.hero) > .section:nth-of-type(2){background-image:linear-gradient(rgba(245,248,255,.46),rgba(245,248,255,.46)),url("https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1900&q=90")!important}
+main:has(>.hero) > .section:nth-of-type(3){background-image:linear-gradient(rgba(245,248,255,.46),rgba(245,248,255,.46)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1900&q=90")!important}
+
+/* Panneaux translucides sans flouter les photographies derrière eux */
+.card,.project-card,.team-card,.project-form,.project-empty,.visual,.faq article{
+  background:rgba(255,255,255,.84)!important;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+}
+@media(max-width:600px){
+ .pagehero[class*="hero-"]::before{background:linear-gradient(100deg,rgba(248,250,255,.62),rgba(248,250,255,.38))!important}
+ .hero{background-image:linear-gradient(110deg,rgba(232,241,255,.68),rgba(244,234,255,.48)),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=90')!important}
+}
+
+/* Couleurs de boutons accordées à l'ambiance photographique de chaque page */
+main:has(.hero-agence) .button,main:has(.hero-agence) button{background:linear-gradient(115deg,#176b87,#249b9a)!important;box-shadow:0 8px 22px rgba(23,107,135,.24)!important}
+main:has(.hero-services) .button,main:has(.hero-services) button{background:linear-gradient(115deg,#2563a6,#3289c7)!important;box-shadow:0 8px 22px rgba(37,99,166,.24)!important}
+main:has(.hero-projets) .button,main:has(.hero-projets) button{background:linear-gradient(115deg,#5541a5,#8964d8)!important;box-shadow:0 8px 22px rgba(85,65,165,.24)!important}
+main:has(.hero-methode) .button,main:has(.hero-methode) button{background:linear-gradient(115deg,#237b68,#36a88c)!important;box-shadow:0 8px 22px rgba(35,123,104,.24)!important}
+main:has(.hero-contact) .button,main:has(.hero-contact) button{background:linear-gradient(115deg,#b56a32,#d89443)!important;box-shadow:0 8px 22px rgba(181,106,50,.24)!important}
+main:has(.hero-faq) .button,main:has(.hero-faq) button{background:linear-gradient(115deg,#a66b24,#d39a38)!important;box-shadow:0 8px 22px rgba(166,107,36,.24)!important}
+main:has(.hero-equipe) .button,main:has(.hero-equipe) button{background:linear-gradient(115deg,#344e9b,#5875ce)!important;box-shadow:0 8px 22px rgba(52,78,155,.24)!important}
+main:has(.hero-mon-espace) .button,main:has(.hero-mon-espace) button{background:linear-gradient(115deg,#236b82,#398eaa)!important;box-shadow:0 8px 22px rgba(35,107,130,.24)!important}
+main:has(>.hero) .button,main:has(>.hero) button{background:linear-gradient(115deg,#2864b8,#6254bd)!important;box-shadow:0 8px 22px rgba(40,100,184,.24)!important}

@@ -17,6 +17,7 @@ export default function TeamPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteTitle, setInviteTitle] = useState("Développeur web et mobile");
+  const [teamMembers, setTeamMembers] = useState<Array<{id:string;email:string|null;full_name:string|null;job_title:string|null}>>([]);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [accessGranted, setAccessGranted] = useState(false);
@@ -33,6 +34,10 @@ export default function TeamPage() {
     setUserEmail(user.email ?? null);
     setRole(profile?.role ?? null);
     setAccessGranted(allowed);
+    if (allowed && profile?.role === "admin") {
+      const { data: members } = await supabase.from("profiles").select("id,email,full_name,job_title").eq("invited", true).order("email");
+      setTeamMembers(members || []);
+    }
     setCheckingSession(false);
     if (!allowed) {
       await supabase.auth.signOut();
@@ -121,6 +126,13 @@ export default function TeamPage() {
     setBusy(false);
   }
 
+  async function changeMemberTitle(memberId: string, jobTitle: string) {
+    if (!supabase || role !== "admin") return;
+    const { error } = await supabase.from("profiles").update({ job_title: jobTitle }).eq("id", memberId);
+    setMessage(error ? "Impossible de modifier le poste : " + error.message : "Poste du collaborateur mis à jour.");
+    if (!error) setTeamMembers(current => current.map(member => member.id === memberId ? { ...member, job_title: jobTitle } : member));
+  }
+
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -153,7 +165,18 @@ export default function TeamPage() {
               {["Directeur technique","Chef de projet","Développeur web et mobile","Designer UI/UX","Responsable commercial","Responsable marketing et communication","Responsable administratif et financier","Testeur qualité (QA)","Collaborateur"].map(title=><option key={title} value={title}>{title}</option>)}
             </select>
             <button className="button" disabled={busy}>{busy ? "Envoi..." : "Envoyer une invitation"}</button>
-          </form></> : <p className="team-note">Votre accès a été autorisé par invitation. Contactez l’administrateur pour toute demande.</p>}
+          </form>
+          <div className="team-form">
+            <h3>Gérer les postes de l’équipe</h3>
+            <p className="team-note">Attribuez à chaque membre le poste qui déterminera son espace professionnel.</p>
+            {teamMembers.length === 0 ? <p>Aucun collaborateur invité pour le moment.</p> : teamMembers.map(member => <div key={member.id} style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(180px,1fr)",gap:12,alignItems:"center",margin:"12px 0"}}>
+              <span><strong>{member.full_name || member.email || "Collaborateur"}</strong><small style={{display:"block",color:"#74809a"}}>{member.email}</small></span>
+              <select aria-label={"Poste de "+(member.email||"ce membre")} value={member.job_title || "Collaborateur"} onChange={e=>void changeMemberTitle(member.id,e.target.value)}>
+                {["Directeur technique","Chef de projet","Développeur web et mobile","Designer UI/UX","Responsable commercial","Responsable marketing et communication","Responsable administratif et financier","Testeur qualité (QA)","Collaborateur"].map(title=><option key={title} value={title}>{title}</option>)}
+              </select>
+            </div>)}
+          </div>
+          </> : <p className="team-note">Votre accès a été autorisé par invitation. Contactez l’administrateur pour toute demande.</p>}
           <button className="secondary team-logout" onClick={signOut}>Se déconnecter</button>
         </div> :
         <div className="team-card">

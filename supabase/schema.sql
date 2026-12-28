@@ -8,6 +8,7 @@ create table if not exists public.profiles (
   full_name text,
   role text not null default 'member'
     check (role in ('admin', 'member')),
+  invited boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -21,6 +22,8 @@ select
 from auth.users u
 on conflict (id) do update
   set email = excluded.email;
+
+alter table public.profiles add column if not exists invited boolean not null default false;
 
 create index if not exists profiles_role_idx on public.profiles(role);
 create index if not exists profiles_email_idx on public.profiles(lower(email));

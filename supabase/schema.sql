@@ -211,3 +211,11 @@ drop trigger if exists project_tasks_set_updated_at on public.project_tasks;
 create trigger project_tasks_set_updated_at
 before update on public.project_tasks
 for each row execute function public.set_updated_at();
+
+
+
+-- SECURITY HARDENING: prevent users from granting themselves team access
+-- Les collaborateurs ne doivent jamais pouvoir modifier invited ou role eux-mêmes.
+drop policy if exists "Members can update own basic profile" on public.profiles;
+revoke update on table public.profiles from anon, authenticated;
+grant update (job_title) on table public.profiles to authenticated;

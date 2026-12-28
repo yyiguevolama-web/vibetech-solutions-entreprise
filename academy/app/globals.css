@@ -612,3 +612,87 @@ button,a{-webkit-tap-highlight-color:transparent}
 }
 
 .exam-entry{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding:22px 24px;border:1px solid #dbe5f4;border-radius:18px;background:linear-gradient(120deg,#f2f6ff,#fff)}.exam-entry strong{font-size:18px;color:#172b4d}.exam-entry p{margin:6px 0 0;color:#64748b;font-size:13px}.exam-entry button:disabled{opacity:.48;cursor:not-allowed}.manage-info a{display:inline-block;margin-top:7px;color:#315be8;text-decoration:none;font-weight:700;font-size:13px}@media(max-width:650px){.exam-entry{align-items:stretch;flex-direction:column}.exam-entry button{width:100%}}
+
+
+/* Mobile = same VibeTech desktop experience, responsively arranged */
+.mobile-app-home{display:none!important}
+@media(max-width:950px){
+  body{padding-bottom:0!important;overflow-x:hidden}
+  .shell{display:flex!important;flex-direction:column!important;min-height:100svh}
+  .side{
+    position:sticky!important;inset:auto!important;z-index:100!important;
+    width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+    padding:13px 16px 10px!important;display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;gap:9px!important;justify-content:flex-start!important;
+    background:#111d35!important;color:#eef3ff!important;border:0!important;border-radius:0!important;
+    box-shadow:0 8px 24px #0b17301c!important
+  }
+  .side .brand{display:flex!important;color:#fff!important;font-size:19px!important;min-height:38px}
+  .side .brandmark{width:36px;height:36px}
+  .side .navlabel{display:block!important;margin:3px 0 0!important;font-size:9px!important}
+  .side .nav{display:flex!important;flex:initial!important;flex-wrap:nowrap!important;justify-content:flex-start!important;
+    gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;
+    margin:0!important;padding:0 0 5px!important;border:0!important;scrollbar-width:thin}
+  .side .nav:nth-of-type(2){border:0!important;margin:0!important;padding:0 0 5px!important}
+  .side .nav button{
+    display:block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;
+    min-height:40px!important;margin:0!important;padding:9px 13px!important;border:1px solid #34435d!important;
+    border-radius:10px!important;background:transparent!important;color:#c3cee0!important;
+    font-size:12px!important;font-weight:700!important;line-height:1.2!important;white-space:nowrap!important;
+    text-align:left!important
+  }
+  .side .nav button:before{display:none!important}
+  .side .nav button.active{background:#263957!important;border-color:#6b8bc4!important;color:#fff!important}
+  .side .sidefoot{display:none!important}
+  .main{width:100%!important;max-width:1500px!important;margin:0 auto!important;padding:22px clamp(14px,3vw,30px) 38px!important;min-width:0!important}
+  .top{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;margin-bottom:22px!important}
+  .top>div:last-child{width:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  .side{padding:10px 12px 8px!important;gap:7px!important}
+  .side .brand{font-size:17px!important}
+  .side .navlabel{font-size:8px!important;letter-spacing:1.2px}
+  .side .nav button{min-height:38px!important;padding:8px 11px!important;font-size:11px!important}
+  .main{padding:16px 13px 30px!important}
+  .top{display:flex!important;align-items:flex-start!important;flex-direction:row!important;gap:9px!important;margin-bottom:17px!important}
+  .top .eyebrow{font-size:9px;letter-spacing:1px}
+  .top .h1{font-size:23px!important;line-height:1.15}
+  .top .sub{font-size:11px}
+  .top>div:last-child{flex-wrap:wrap;gap:7px!important}
+  .top>div:last-child .avatar{width:34px;height:34px;flex-basis:34px}
+  .top>div:last-child .btn{min-height:38px;padding:8px 10px;font-size:11px}
+  .academy-hero{min-height:360px!important;padding:25px 19px 58px!important;border-radius:18px!important}
+  .academy-hero h2{font-size:clamp(29px,7vw,37px)!important}
+  .academy-hero-copy>p{font-size:13px}
+  .hero-orbit{width:155px!important;height:155px!important;right:9px!important;bottom:27px!important;top:auto!important;transform:scale(.9)!important;transform-origin:bottom right}
+  .orbit-core{width:75px;height:75px}
+  .orbit-core span{font-size:36px}
+  .hero-bottom{left:16px!important;right:16px!important;font-size:7px}
+  .motivation-strip{flex-direction:column!important;align-items:stretch!important;padding:13px!important}
+  .motivation-pill{white-space:normal!important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .stat{padding:12px!important;min-width:0}
+  .stat strong{font-size:21px!important}
+  .grid{grid-template-columns:1fr!important;gap:12px!important}
+  .courseart{min-height:135px!important}
+  .coursebody{padding:14px!important}
+  .coursebody h3{font-size:17px!important}
+  .coursebody .btn{width:100%;min-height:43px}
+  .sectionhead{align-items:flex-start!important;gap:9px!important;flex-wrap:wrap!important}
+  .catalog-tools{grid-template-columns:1fr!important}
+  .content-columns{grid-template-columns:1fr!important}
+  .module-page-grid{grid-template-columns:1fr!important}
+  .module-detail-layout{grid-template-columns:1fr!important}
+  .module-detail-nav{position:static!important}
+  .module-detail-footer{grid-template-columns:1fr 1fr!important}
+  .youtube-player,.youtube-player iframe{width:100%!important;max-width:100%!important}
+  .exam-entry{flex-direction:column!important}
+  .manage-row{align-items:stretch!important}
+}
+@media(max-width:380px){
+  .top .h1{font-size:20px!important}
+  .top>div:last-child .btn{font-size:10px!important;padding:7px 8px!important}
+  .side .nav button{font-size:10px!important;padding:8px 9px!important}
+}

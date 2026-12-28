@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+function hasVerifiedMfaLevel(token: string) {
+  try {
+    // The JWT is first validated with Supabase auth.getUser(token).
+    // Its signed AAL claim is therefore safe to use for this authorization check.
+    const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    return payload.aal === "aal2";
+  } catch {
+    return false;
+  }
+}
+
 function fail(error:string,status:number){return NextResponse.json({error},{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});}
 export async function POST(request:NextRequest){
  try{
@@ -19,6 +30,7 @@ export async function POST(request:NextRequest){
   if(!url||!pub||!secret)return fail("Configuration serveur incomplète.",503);
   const auth=createClient(url,pub,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error}=await auth.auth.getUser(token);if(error||!user)return fail("Session invalide.",401);
+  if(!hasVerifiedMfaLevel(token))return fail("Validation MFA administrateur requise.",403);
   const actor=createClient(url,pub,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:"Bearer "+token}}});
   const {data:profile}=await actor.from("profiles").select("role").eq("id",user.id).maybeSingle();
   if(profile?.role!=="admin")return fail("Réservé à l'administrateur.",403);

@@ -24,7 +24,7 @@ export default function AdminMfaPage(){
   if(factor){
    setFactorId(factor.id);
    const {data:aal}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-   if(aal.currentLevel==="aal2"){window.location.href="/equipe";return;}
+   if(aal?.currentLevel==="aal2"){window.location.href="/equipe";return;}
    setMessage("Saisissez le code à six chiffres de votre application d'authentification.");
   }else{
    const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"VibeTech Admin"});

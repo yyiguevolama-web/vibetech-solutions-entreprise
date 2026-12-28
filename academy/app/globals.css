@@ -86,3 +86,65 @@ button{touch-action:manipulation}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* VibeTech Academy — immersive learning identity */
+:root{--ink:#12213d;--muted:#74829b;--blue:#3269e8;--line:#e0e7f1;--bg:#f3f6fc;--card:#fff}
+body{background:radial-gradient(ellipse at 88% 0%,#e7efff 0,transparent 32%),#f3f6fc}
+.academy-hero{position:relative;isolation:isolate;min-height:390px;overflow:hidden;border-radius:26px;margin:0 0 22px;padding:clamp(28px,5vw,58px);display:flex;align-items:center;background:linear-gradient(115deg,#0c1931 0%,#142c51 55%,#244d80 100%);box-shadow:0 24px 60px #13284924;color:white}
+.academy-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#0b1830 0%,#102746eF 48%,#10274666 100%),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=85") center/cover;opacity:.62}
+.academy-hero:after{content:"";position:absolute;z-index:-1;width:440px;height:440px;border-radius:50%;right:7%;top:-35%;border:1px solid #b8d5ff24;box-shadow:0 0 0 35px #b8d5ff08,0 0 0 75px #b8d5ff06}
+.academy-hero-copy{position:relative;z-index:2;max-width:620px}
+.academy-hero .hero-kicker{display:inline-flex;padding:8px 12px;border:1px solid #b8d5ff40;border-radius:99px;background:#ffffff10;color:#c9ddff;letter-spacing:1.7px}
+.academy-hero h2{font:800 clamp(36px,5vw,58px)/1.03 'Bricolage Grotesque';letter-spacing:-1.8px;margin:22px 0 15px;color:#fff}
+.academy-hero h2 em{font-style:normal;color:#8fc7ff}
+.academy-hero-copy>p{max-width:490px;color:#d3e0f2;font-size:16px;line-height:1.7;margin:0}
+.hero-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:27px}
+.hero-primary{background:linear-gradient(135deg,#5c91ff,#7c6df0);box-shadow:0 12px 28px #3269e855;padding:15px 21px;border-radius:13px;min-height:50px}
+.hero-primary span{margin-left:12px;font-size:18px}
+.hero-micro{font-size:12px;color:#b8cbe5}
+.hero-orbit{position:absolute;right:8%;top:50%;transform:translateY(-50%);width:270px;height:270px;display:grid;place-items:center}
+.orbit-ring{position:absolute;inset:5px;border:1px solid #a8cfff55;border-radius:50%;box-shadow:0 0 0 18px #a8cfff0b,0 0 0 42px #a8cfff08}
+.orbit-ring:before,.orbit-ring:after{content:"";position:absolute;border:1px dashed #a8cfff55;border-radius:50%;inset:26px;transform:rotate(35deg) scaleX(.72)}
+.orbit-ring:after{transform:rotate(-35deg) scaleX(.72)}
+.orbit-core{width:126px;height:126px;border-radius:35px;transform:rotate(-8deg);background:linear-gradient(145deg,#f8fbff,#c5ddff);box-shadow:0 20px 50px #020b1f66;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#15345d}
+.orbit-core span{font:800 58px/.9 'Bricolage Grotesque'}
+.orbit-core small{font-size:8px;font-weight:800;letter-spacing:1.7px;text-align:center;margin-top:8px}
+.orbit-chip{position:absolute;padding:9px 13px;border-radius:99px;background:#ffffffed;color:#203c63;font-size:11px;font-weight:800;box-shadow:0 8px 25px #020b1f40;white-space:nowrap}
+.chip-one{top:18px;left:-12px}.chip-two{right:-28px;top:48%}.chip-three{bottom:10px;left:10px}
+.hero-bottom{position:absolute;bottom:18px;left:clamp(28px,5vw,58px);right:clamp(28px,5vw,58px);display:flex;justify-content:space-between;gap:15px;color:#a9bfdc;font-size:9px;font-weight:800;letter-spacing:1.7px}
+.motivation-strip{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:17px 20px;margin:0 0 20px;border:1px solid #dbe6f6;border-radius:17px;background:linear-gradient(105deg,#fff 0%,#f4f8ff 100%);box-shadow:0 8px 25px #13284908}
+.motivation-intro{display:flex;align-items:center;gap:13px;min-width:0}
+.motivation-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#e6efff,#eeeaff);color:#416bd0;font-size:22px;flex:0 0 auto}
+.motivation-intro strong{font:700 16px 'Bricolage Grotesque';color:#172d4d}
+.motivation-intro p{margin:4px 0 0;font-size:12px;color:#77859b}
+.motivation-pill{padding:10px 14px;border-radius:12px;background:#eaf2ff;color:#52709d;font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap}
+.motivation-pill b{display:block;color:#244d86;font-size:11px;letter-spacing:0;margin-top:4px}
+.stats .stat{transition:transform .2s ease,box-shadow .2s ease;border-radius:17px}
+.stats .stat:hover{transform:translateY(-3px);box-shadow:0 15px 35px #193b6c12}
+.course{border-radius:19px;box-shadow:0 10px 28px #1328490b;transition:transform .25s ease,box-shadow .25s ease}
+.course:hover{transform:translateY(-5px);box-shadow:0 20px 45px #13284918}
+.courseart{min-height:155px;position:relative}
+.coursebody h3{font:700 18px/1.25 'Bricolage Grotesque';color:#182b49}
+.coursebody .btn{min-height:43px}
+.sectionhead h2{font-size:23px}
+@media(max-width:950px){.academy-hero{min-height:355px}.hero-orbit{right:4%;transform:translateY(-50%) scale(.82);transform-origin:right center}}
+@media(max-width:650px){
+ .academy-hero{min-height:470px;display:block;padding:25px 20px 64px;border-radius:20px}
+ .academy-hero:before{background:linear-gradient(180deg,#0b1830f2 0%,#102746dc 62%,#102746a8 100%),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85") center/cover}
+ .academy-hero h2{font-size:37px;letter-spacing:-1px;margin:17px 0 12px}
+ .academy-hero-copy>p{font-size:13px;line-height:1.6;max-width:34ch}
+ .hero-actions{display:grid;justify-items:start;gap:10px;margin-top:18px}
+ .hero-primary{min-height:47px;padding:12px 16px;font-size:13px}
+ .hero-orbit{width:190px;height:190px;top:auto;bottom:31px;right:16px;transform:none}
+ .orbit-core{width:88px;height:88px;border-radius:25px}
+ .orbit-core span{font-size:42px}.orbit-core small{font-size:6px;margin-top:5px}
+ .orbit-chip{font-size:9px;padding:7px 10px}
+ .chip-one{top:5px;left:-10px}.chip-two{right:-15px;top:47%}.chip-three{bottom:0;left:0}
+ .hero-bottom{bottom:14px;left:18px;right:18px;font-size:7px;letter-spacing:1px}
+ .hero-bottom span:last-child{display:none}
+ .motivation-strip{align-items:flex-start;flex-direction:column;padding:14px;border-radius:15px;gap:12px}
+ .motivation-intro strong{font-size:14px}.motivation-intro p{font-size:11px}
+ .motivation-pill{width:100%;white-space:normal}
+}
+@media(max-width:380px){.academy-hero h2{font-size:33px}.hero-orbit{right:8px;transform:scale(.88);transform-origin:bottom right}.academy-hero{min-height:455px}}

@@ -42,17 +42,20 @@ grant update (job_title) on public.profiles to authenticated;
 -- 2) Permissions de projets et tâches : les membres actifs peuvent lire/créer.
 -- Seuls l'administrateur ou le créateur peuvent modifier/supprimer un projet.
 drop policy if exists "Team members can update projects" on public.projects;
+drop policy if exists "Admins or project creators can update projects" on public.projects;
 create policy "Admins or project creators can update projects"
 on public.projects for update to authenticated
 using (public.is_team_admin() or created_by = (select auth.uid()))
 with check (public.is_team_member() and (public.is_team_admin() or created_by = (select auth.uid())));
 drop policy if exists "Team members can delete projects" on public.projects;
+drop policy if exists "Admins or project creators can delete projects" on public.projects;
 create policy "Admins or project creators can delete projects"
 on public.projects for delete to authenticated
 using (public.is_team_admin() or created_by = (select auth.uid()));
 
 -- Les tâches sont modifiables par l'admin, leur créateur ou la personne assignée.
 drop policy if exists "Team members can update tasks" on public.project_tasks;
+drop policy if exists "Authorized members can update tasks" on public.project_tasks;
 create policy "Authorized members can update tasks"
 on public.project_tasks for update to authenticated
 using (public.is_team_admin() or created_by = (select auth.uid()) or assigned_to = (select auth.uid()))
@@ -65,6 +68,7 @@ with check (
   ))
 );
 drop policy if exists "Team members can delete tasks" on public.project_tasks;
+drop policy if exists "Admins or task creators can delete tasks" on public.project_tasks;
 create policy "Admins or task creators can delete tasks"
 on public.project_tasks for delete to authenticated
 using (public.is_team_admin() or created_by = (select auth.uid()));

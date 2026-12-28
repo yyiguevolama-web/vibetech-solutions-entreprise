@@ -40,7 +40,7 @@ export default function TeamPage() {
       const { data: factors } = await supabase.auth.mfa.listFactors();
       const verifiedTotp = factors?.totp.some(factor => factor.status === "verified") ?? false;
       const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (!verifiedTotp || assurance.currentLevel !== "aal2") {
+      if (!verifiedTotp || assurance?.currentLevel !== "aal2") {
         setCheckingSession(false);
         window.location.href = "/equipe/mfa";
         return true;

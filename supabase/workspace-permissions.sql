@@ -35,12 +35,16 @@ begin
   ) as x(table_name,module_name)
   loop
     execute format('drop policy if exists "Active team can read %I" on public.%I',item.table_name,item.table_name);
+    execute format('drop policy if exists "Role can read %I" on public.%I',item.table_name,item.table_name);
     execute format('create policy "Role can read %I" on public.%I for select to authenticated using (public.can_access_workspace_module(%L))',item.table_name,item.table_name,item.module_name);
     execute format('drop policy if exists "Active team can create %I" on public.%I',item.table_name,item.table_name);
+    execute format('drop policy if exists "Role can create %I" on public.%I',item.table_name,item.table_name);
     execute format('create policy "Role can create %I" on public.%I for insert to authenticated with check (public.can_access_workspace_module(%L) and created_by=(select auth.uid()))',item.table_name,item.table_name,item.module_name);
     execute format('drop policy if exists "Admins or creators can update %I" on public.%I',item.table_name,item.table_name);
+    execute format('drop policy if exists "Role can update %I" on public.%I',item.table_name,item.table_name);
     execute format('create policy "Role can update %I" on public.%I for update to authenticated using (public.can_access_workspace_module(%L) and (public.is_team_admin() or created_by=(select auth.uid()))) with check (public.can_access_workspace_module(%L) and (public.is_team_admin() or created_by=(select auth.uid())))',item.table_name,item.table_name,item.module_name,item.module_name);
     execute format('drop policy if exists "Admins or creators can delete %I" on public.%I',item.table_name,item.table_name);
+    execute format('drop policy if exists "Role can delete %I" on public.%I',item.table_name,item.table_name);
     execute format('create policy "Role can delete %I" on public.%I for delete to authenticated using (public.can_access_workspace_module(%L) and (public.is_team_admin() or created_by=(select auth.uid())))',item.table_name,item.table_name,item.module_name);
   end loop;
 end $$;

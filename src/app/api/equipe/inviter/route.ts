@@ -48,8 +48,12 @@ export async function POST(request: NextRequest) {
     if (rawBody.length > 2048) return jsonError("Requête trop volumineuse.", 413);
     let body: unknown;
     try { body = JSON.parse(rawBody); } catch { return jsonError("Corps invalide.", 400); }
-    const emailValue = (body as { email?: unknown } | null)?.email;
+    const emailValue = (body as { email?: unknown; job_title?: unknown } | null)?.email;
+    const titleValue = (body as { job_title?: unknown } | null)?.job_title;
     const email = typeof emailValue === "string" ? emailValue.trim().toLowerCase() : "";
+    const allowedTitles = ["Directeur technique", "Chef de projet", "Développeur web et mobile", "Designer UI/UX", "Responsable commercial", "Responsable marketing et communication", "Responsable administratif et financier", "Testeur qualité (QA)", "Collaborateur"];
+    const jobTitle = typeof titleValue === "string" && allowedTitles.includes(titleValue) ? titleValue : "";
+    if (!jobTitle) return jsonError("Veuillez choisir un poste valide pour ce membre.", 400);
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return jsonError("Adresse e-mail invalide.", 400);
     }
@@ -64,7 +68,7 @@ export async function POST(request: NextRequest) {
       return jsonError("L'invitation n'a pas pu être envoyée. Vérifiez l'adresse ou réessayez.", 400);
     }
     const { error: markError } = await adminClient.from("profiles")
-      .update({ invited: true }).eq("id", invited.user.id);
+      .update({ invited: true, role: "member", job_title: jobTitle }).eq("id", invited.user.id);
     if (markError) {
       console.error("Team invite: failed to mark invited profile", markError.code);
       return jsonError("Invitation créée, mais activation du profil incomplète. Contactez l'administrateur.", 500);

@@ -19,6 +19,7 @@ export default function TeamPage() {
   const [inviteTitle, setInviteTitle] = useState("Développeur web et mobile");
   const [teamMembers, setTeamMembers] = useState<Array<{id:string;email:string|null;full_name:string|null;job_title:string|null}>>([]);
   const [revokingMemberId, setRevokingMemberId] = useState<string | null>(null);
+  const [memberNames, setMemberNames] = useState<Record<string,string>>({});
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [accessGranted, setAccessGranted] = useState(false);
@@ -38,6 +39,7 @@ export default function TeamPage() {
     if (allowed && profile?.role === "admin") {
       const { data: members } = await supabase.from("profiles").select("id,email,full_name,job_title").eq("invited", true).eq("role", "member").order("email");
       setTeamMembers(members || []);
+      setMemberNames(Object.fromEntries((members || []).map(member => [member.id, member.full_name || ""])));
     }
     setCheckingSession(false);
     if (!allowed) {
@@ -156,11 +158,21 @@ export default function TeamPage() {
     }
   }
 
-  async function changeMemberTitle(memberId: string, jobTitle: string) {
+  async function changeMemberDetails(memberId: string, jobTitle: string) {
     if (!supabase || role !== "admin") return;
-    const { error } = await supabase.from("profiles").update({ job_title: jobTitle }).eq("id", memberId);
-    setMessage(error ? "Impossible de modifier le poste : " + error.message : "Poste du collaborateur mis à jour.");
-    if (!error) setTeamMembers(current => current.map(member => member.id === memberId ? { ...member, job_title: jobTitle } : member));
+    const member = teamMembers.find(item => item.id === memberId);
+    if (!member) return;
+    setBusy(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    const response = await fetch("/api/equipe/modifier-membre", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+      body: JSON.stringify({ member_id: memberId, full_name: memberNames[memberId] || "", job_title: jobTitle })
+    });
+    const result = await response.json();
+    setMessage(response.ok ? "Informations du collaborateur mises à jour." : (result.error || "Modification impossible."));
+    if (response.ok) setTeamMembers(current => current.map(item => item.id === memberId ? { ...item, full_name: memberNames[memberId] || null, job_title: jobTitle } : item));
+    setBusy(false);
   }
 
   async function signOut() {
@@ -200,11 +212,12 @@ export default function TeamPage() {
             <h3>Gérer les postes de l’équipe</h3>
             <p className="team-note">Attribuez à chaque membre le poste qui déterminera son espace professionnel.</p>
             {teamMembers.length === 0 ? <p>Aucun collaborateur invité pour le moment.</p> : teamMembers.map(member => <div key={member.id} style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(180px,1fr)",gap:12,alignItems:"center",margin:"12px 0"}}>
-              <span><strong>{member.full_name || member.email || "Collaborateur"}</strong><small style={{display:"block",color:"#74809a"}}>{member.email}</small></span>
+              <div><input aria-label={"Nom de "+(member.email||"ce membre")} value={memberNames[member.id] ?? ""} onChange={e=>setMemberNames(current=>({...current,[member.id]:e.target.value}))} placeholder="Nom complet"/><small style={{display:"block",color:"#74809a"}}>{member.email}</small></div>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                <select aria-label={"Poste de "+(member.email||"ce membre")} value={member.job_title || "Collaborateur"} onChange={e=>void changeMemberTitle(member.id,e.target.value)}>
+                <select aria-label={"Poste de "+(member.email||"ce membre")} value={member.job_title || "Collaborateur"} onChange={e=>void changeMemberDetails(member.id,e.target.value)}>
                   {["Directeur technique","Chef de projet","Développeur web et mobile","Designer UI/UX","Responsable commercial","Responsable marketing et communication","Responsable administratif et financier","Testeur qualité (QA)","Collaborateur"].map(title=><option key={title} value={title}>{title}</option>)}
                 </select>
+                <button type="button" className="secondary" disabled={busy} onClick={()=>void changeMemberDetails(member.id,member.job_title||"Collaborateur")}>Enregistrer</button>
                 <button type="button" className="secondary" disabled={revokingMemberId === member.id || busy} onClick={()=>void revokeMember(member.id)}>{revokingMemberId === member.id ? "Révocation..." : "Révoquer l’accès"}</button>
               </div>
             </div>)}

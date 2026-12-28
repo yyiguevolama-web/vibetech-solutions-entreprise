@@ -61,7 +61,7 @@ export default function MyWorkspacePage(){
  return <main>
   <section className="pagehero"><span className="eyebrow">Espace professionnel · VibeTech</span><h1>Bonjour, bienvenue dans votre espace.</h1><p>Votre poste : {jobTitle}. Retrouvez ici vos missions, vos priorités professionnelles et les projets communs de l’entreprise.</p></section>
   <section className="section"><div className="project-shell">
-   <div className="project-toolbar"><div><span className="eyebrow">Mon tableau de bord</span><h2 style={{margin:"8px 0"}}>{jobTitle}</h2><p style={{color:"#74809a"}}>{user?.email}</p></div><div className="project-actions"><Link className="secondary" href="/equipe">Espace équipe</Link><Link className="button" href="/equipe/projets">Tous les projets</Link></div></div>
+   <div className="project-toolbar"><div><span className="eyebrow">Mon tableau de bord</span><h2 style={{margin:"8px 0"}}>{jobTitle}</h2><p style={{color:"#74809a"}}>{user?.email}</p></div><div className="project-actions"><Link className="secondary" href="/equipe">Espace équipe</Link><Link className="secondary" href="/equipe/outils">Mes outils métier</Link><Link className="button" href="/equipe/projets">Tous les projets</Link></div></div>
    {error&&<p className="team-message" role="status">{error}</p>}
    <div className="team-card" style={{marginBottom:24}}><span className="eyebrow">Votre mission</span><h2>{jobTitle}</h2><p>{info.mission}</p><h3>Vos priorités</h3><ul>{info.focus.map(item=><li key={item} style={{margin:"9px 0",color:"#53617e"}}>{item}</li>)}</ul></div>
    <div className="project-stats">

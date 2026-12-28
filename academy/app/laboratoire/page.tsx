@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import MonacoCodeEditor from "@/components/MonacoCodeEditor";
+import MonacoCodeEditor from "../../components/MonacoCodeEditor";
 
 type Track = { id: string; title: string; category: string; description: string; tools: string[]; color: string; kind: string };
 const tracks: Track[] = [

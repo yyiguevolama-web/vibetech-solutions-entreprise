@@ -20,7 +20,7 @@ const tracks: Track[] = [
 ];
 
 const samples: Record<string,string> = {
- html: '<!doctype html>\n<html lang="fr">\n<head><meta charset="utf-8"><title>Mon projet</title></head>\n<body>\n  <main class="carte">\n    <h1>Bonjour VibeTech !</h1>\n    <p>Mon premier projet interactif.</p>\n    <button id="action">Tester</button>\n    <p id="resultat"></p>\n  </main>\n  <script src="script.js"><\\/script>\n</body>\n</html>',
+ html: '<!doctype html>\n<html lang="fr">\n<head><meta charset="utf-8"><title>Mon projet</title></head>\n<body>\n  <main class="carte">\n    <h1>Bonjour VibeTech !</h1>\n    <p>Mon premier projet interactif.</p>\n    <button id="action">Tester</button>\n    <p id="resultat"></p>\n  </main>\n  <script src="script.js"><\/script>\n</body>\n</html>',
  css: 'body { font-family: Arial, sans-serif; background: #edf3ff; padding: 40px; }\n.carte { max-width: 520px; margin: auto; padding: 32px; border-radius: 20px; background: white; text-align: center; box-shadow: 0 15px 45px #19345b22; }\nbutton { border: 0; border-radius: 9px; padding: 12px 18px; background: #315be8; color: white; cursor: pointer; }',
  js: 'const bouton = document.querySelector("#action");\nconst resultat = document.querySelector("#resultat");\nbouton?.addEventListener("click", () => {\n  resultat.textContent = "Bravo, ton JavaScript fonctionne !";\n});',
  python: 'nom = "Développeur"\nfor numero in range(1, 4):\n    print(f"Bonjour {nom} — exercice {numero}")\n\n# Modifie le code puis exécute-le.',
@@ -61,7 +61,7 @@ export default function LaboratoirePage() {
     const html=language==="html"?code:samples.html;
     const css=language==="css"?code:samples.css;
     const js=language==="js"?code:samples.js;
-    const combined=html.replace("</head>","<style>"+css.replace(/<\\/style/gi,"")+"</style></head>").replace(/<script src="script.js"><\\/script>/i,"<script>"+js.replace(/<\\/script/gi,"")+"</script>");
+    const combined=html.replace("</head>","<style>"+css.replace(/<\/style/gi,"")+"</style></head>").replace(/<script src="script.js"><\/script>/i,"<script>"+js.replace(/<\/script/gi,"")+"</script>");
     setPreview(combined);setOutput("Projet web exécuté dans un aperçu isolé. Tu peux modifier le code et relancer.");
    } else if(language==="python"){
     const w=window as any;
@@ -77,7 +77,7 @@ export default function LaboratoirePage() {
   } catch(e:any){setOutput("Erreur : "+(e?.message||"exécution impossible"));}
   finally{setBusy(false);}
  }
- function runFormula(){const nums=(formula.match(/-?\\d+(?:[.,]\\d+)?/g)||[]).map((x:string)=>Number(x.replace(",",".")));if(formula.toUpperCase().startsWith("=SOMME"))setFormulaResult(String(nums.reduce((a:number,b:number)=>a+b,0)));else if(formula.toUpperCase().startsWith("=MOYENNE"))setFormulaResult(String(nums.length?nums.reduce((a:number,b:number)=>a+b,0)/nums.length:0));else if(formula.toUpperCase().startsWith("=MAX"))setFormulaResult(String(Math.max(...nums)));else if(formula.toUpperCase().startsWith("=MIN"))setFormulaResult(String(Math.min(...nums)));else setFormulaResult("Formule non prise en charge dans cette démonstration.");}
+ function runFormula(){const nums=(formula.match(/-?\d+(?:[.,]\d+)?/g)||[]).map((x:string)=>Number(x.replace(",",".")));if(formula.toUpperCase().startsWith("=SOMME"))setFormulaResult(String(nums.reduce((a:number,b:number)=>a+b,0)));else if(formula.toUpperCase().startsWith("=MOYENNE"))setFormulaResult(String(nums.length?nums.reduce((a:number,b:number)=>a+b,0)/nums.length:0));else if(formula.toUpperCase().startsWith("=MAX"))setFormulaResult(String(Math.max(...nums)));else if(formula.toUpperCase().startsWith("=MIN"))setFormulaResult(String(Math.min(...nums)));else setFormulaResult("Formule non prise en charge dans cette démonstration.");}
  function addTask(){if(!newTask.trim())return;setTasks(old=>[...old,{id:Date.now(),text:newTask.trim(),done:false}]);setNewTask("");}
  return <main className="lab-shell">
   <header className="lab-nav"><Link href="/" className="brand"><b>V</b> VIBETECH ACADEMY</Link><div className="nav-right"><span className="live"><i/> LABORATOIRE MULTIDISCIPLINAIRE</span><Link href="/">← Retour à la plateforme</Link></div></header>

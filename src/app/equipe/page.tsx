@@ -37,6 +37,14 @@ export default function TeamPage() {
     setRole(profile?.role ?? null);
     setAccessGranted(allowed);
     if (allowed && profile?.role === "admin") {
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const verifiedTotp = factors.totp.some(factor => factor.status === "verified");
+      const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (!verifiedTotp || assurance.currentLevel !== "aal2") {
+        setCheckingSession(false);
+        window.location.href = "/equipe/mfa";
+        return true;
+      }
       const { data: members } = await supabase.from("profiles").select("id,email,full_name,job_title").eq("invited", true).eq("role", "member").order("email");
       setTeamMembers(members || []);
       setMemberNames(Object.fromEntries((members || []).map(member => [member.id, member.full_name || ""])));
@@ -198,6 +206,7 @@ export default function TeamPage() {
           <p>Connecté en tant que <strong>{userEmail}</strong></p>
           <Link className="button team-project-link" href="/equipe/mon-espace">Ouvrir mon espace professionnel →</Link>
           <Link className="secondary team-project-link" href="/equipe/projets">Voir les projets de toute l’équipe →</Link>
+          <Link className="secondary team-project-link" href="/equipe/collaboration">Messagerie & activité →</Link>
           {role === "admin" ? <><p className="team-note">Vous êtes administrateur : vous pouvez inviter de nouveaux collaborateurs.</p>
           <form className="contact team-form" onSubmit={sendInvitation}>
             <label htmlFor="invite-email">Adresse e-mail du nouveau membre</label>

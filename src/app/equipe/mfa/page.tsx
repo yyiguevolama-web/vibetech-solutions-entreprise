@@ -12,6 +12,7 @@ export default function AdminMfaPage(){
  const [code,setCode]=useState("");
  const [message,setMessage]=useState("");
  const [busy,setBusy]=useState(false);
+ const qrImage=qr.trim().startsWith("<svg")?`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`:qr;
  useEffect(()=>{void init();},[]);
  async function init(){
   if(!supabase){setMessage("Configuration Supabase manquante.");setLoading(false);return;}
@@ -51,6 +52,6 @@ export default function AdminMfaPage(){
  }
  if(loading)return <main><section className="section"><div className="team-card">Préparation de la sécurité administrateur…</div></section></main>;
  return <main><section className="pagehero"><span className="eyebrow">Protection administrateur</span><h1>Double authentification.</h1><p>Une deuxième preuve est nécessaire pour accéder aux fonctions d'administration de VibeTech.</p></section>
- <section className="section"><div className="team-panel"><div className="team-card"><h2>Vérification de sécurité</h2><p>{message}</p>{qr&&<div className="mfa-qr"><img alt="QR code de configuration TOTP" src={qr} style={{display:"block",width:"240px",height:"240px",maxWidth:"100%",margin:"0 auto",background:"#fff",padding:"12px",borderRadius:"12px"}}/><p>Clé de secours : <strong>{secret}</strong></p><small>Conservez cette clé dans un endroit sûr. Ne la partagez jamais.</small></div>}
+ <section className="section"><div className="team-panel"><div className="team-card"><h2>Vérification de sécurité</h2><p>{message}</p>{qr&&<div className="mfa-qr"><img className="mfa-qr-image" alt="QR code de configuration TOTP" src={qrImage} loading="eager" decoding="async"/><p>Clé de secours : <strong>{secret}</strong></p><small>Conservez cette clé dans un endroit sûr. Ne la partagez jamais.</small></div>}
  <form className="team-form" onSubmit={verify}><label htmlFor="mfa-code">Code d'authentification</label><input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="000000"/><button className="button" disabled={busy||!factorId}>{busy?"Vérification…":"Valider et continuer"}</button></form><p><Link className="secondary" href="/equipe">Retour à la connexion</Link></p></div></div></section></main>;
 }

@@ -117,3 +117,73 @@ grant select, update on public.profiles to authenticated;
 -- Après avoir créé/connecté le compte administrateur, promouvoir son profil :
 -- update public.profiles set role = 'admin'
 -- where lower(email) = lower('VOTRE_EMAIL_ADMIN');
+
+
+-- Gestion collaborative des projets VibeTech
+create or replace function public.is_team_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid())
+      and (p.role = 'admin' or (p.role = 'member' and p.invited = true))
+  );
+$$;
+
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(trim(name)) between 2 and 120),
+  description text not null default '',
+  status text not null default 'planning' check (status in ('planning','in_progress','on_hold','completed')),
+  priority text not null default 'normal' check (priority in ('low','normal','high','urgent')),
+  due_date date,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.project_tasks (
+  id uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.projects(id) on delete cascade,
+  title text not null check (char_length(trim(title)) between 2 and 160),
+  description text not null default '',
+  status text not null default 'todo' check (status in ('todo','in_progress','done')),
+  assigned_to uuid references public.profiles(id) on delete set null,
+  due_date date,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists projects_status_idx on public.projects(status);
+create index if not exists projects_due_date_idx on public.projects(due_date);
+create index if not exists project_tasks_project_id_idx on public.project_tasks(project_id);
+create index if not exists project_tasks_assigned_to_idx on public.project_tasks(assigned_to);
+
+alter table public.projects enable row level security;
+alter table public.project_tasks enable row level security;
+
+drop policy if exists "Team members can view projects" on public.projects;
+create policy "Team members can view projects" on public.projects for select to authenticated using (public.is_team_member());
+drop policy if exists "Team members can create projects" on public.projects;
+create policy "Team members can create projects" on public.projects for insert to authenticated with check (public.is_team_member() and created_by = (select auth.uid()));
+drop policy if exists "Team members can update projects" on public.projects;
+create policy "Team members can update projects" on public.projects for update to authenticated using (public.is_team_member()) with check (public.is_team_member());
+drop policy if exists "Team members can delete projects" on public.projects;
+create policy "Team members can delete projects" on public.projects for delete to authenticated using (public.is_team_member());
+
+drop policy if exists "Team members can view tasks" on public.project_tasks;
+create policy "Team members can view tasks" on public.project_tasks for select to authenticated using (public.is_team_member());
+drop policy if exists "Team members can create tasks" on public.project_tasks;
+create policy "Team members can create tasks" on public.project_tasks for insert to authenticated with check (public.is_team_member() and created_by = (select auth.uid()));
+drop policy if exists "Team members can update tasks" on public.project_tasks;
+create policy "Team members can update tasks" on public.project_tasks for update to authenticated using (public.is_team_member()) with check (public.is_team_member());
+drop policy if exists "Team members can delete tasks" on public.project_tasks;
+create policy "Team members can delete tasks" on public.project_tasks for delete to authenticated using (public.is_team_member());
+
+grant execute on function public.is_team_member() to authenticated;
+grant select, insert, update, delete on public.projects, public.project_tasks to authenticated;

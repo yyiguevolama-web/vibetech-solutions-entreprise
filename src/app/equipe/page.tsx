@@ -5,7 +5,6 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
-const OWNER_EMAIL = "yyiguevolama@gmail.com";
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 type AuthMode = "login" | "forgot" | "reset";
@@ -15,36 +14,45 @@ export default function TeamPage() {
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [isOwner, setIsOwner] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
+  const [accessGranted, setAccessGranted] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [mode, setMode] = useState<AuthMode>("login");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
+  async function verifyAccess(user: { id: string; email?: string }) {
+    if (!supabase) return false;
+    const { data: profile, error } = await supabase.from("profiles")
+      .select("role, invited").eq("id", user.id).maybeSingle();
+    const allowed = !error && (profile?.role === "admin" || (profile?.role === "member" && profile?.invited === true));
+    setUserEmail(user.email ?? null);
+    setRole(profile?.role ?? null);
+    setAccessGranted(allowed);
+    setCheckingSession(false);
+    if (!allowed) {
+      await supabase.auth.signOut();
+      setUserEmail(null);
+      setMessage("Accès refusé : ce compte n'a pas été invité par l'administrateur.");
+    }
+    return allowed;
+  }
+
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getUser().then(async ({ data }) => {
-      const currentEmail = data.user?.email?.toLowerCase() ?? null;
-      if (currentEmail && currentEmail !== OWNER_EMAIL) {
-        await supabase.auth.signOut();
-        setUserEmail(null);
-        setIsOwner(false);
-        setMessage("Accès refusé : cet espace est strictement personnel.");
-      } else {
-        setUserEmail(currentEmail);
-        setIsOwner(currentEmail === OWNER_EMAIL);
-      }
-      setCheckingSession(false);
+    if (!supabase) { setCheckingSession(false); return; }
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) void verifyAccess(data.user);
+      else setCheckingSession(false);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      const currentEmail = session?.user?.email?.toLowerCase() ?? null;
-      setUserEmail(currentEmail);
-      setIsOwner(currentEmail === OWNER_EMAIL);
       if (event === "PASSWORD_RECOVERY") {
         setMode("reset");
         setMessage("Choisissez maintenant votre nouveau mot de passe.");
       }
+      if (session?.user) setTimeout(() => { void verifyAccess(session.user); }, 0);
+      else { setUserEmail(null); setRole(null); setAccessGranted(false); }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -54,13 +62,8 @@ export default function TeamPage() {
     if (!supabase) return;
     setBusy(true); setMessage("");
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (!error && data.user?.email?.toLowerCase() !== OWNER_EMAIL) {
-      await supabase.auth.signOut();
-      setUserEmail(null); setIsOwner(false);
-      setMessage("Accès refusé : seul le propriétaire de VibeTech peut ouvrir cet espace.");
-    } else {
-      setMessage(error ? "Identifiants incorrects ou connexion impossible." : "Connexion réussie.");
-    }
+    if (error) setMessage("Identifiants incorrects ou connexion impossible.");
+    else if (data.user) await verifyAccess(data.user);
     setBusy(false);
   }
 
@@ -100,10 +103,25 @@ export default function TeamPage() {
     setBusy(false);
   }
 
+  async function sendInvitation(event: FormEvent) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setMessage("");
+    const { data: { session } } = await supabase.auth.getSession();
+    const response = await fetch("/api/equipe/inviter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
+      body: JSON.stringify({ email: inviteEmail })
+    });
+    const result = await response.json();
+    setMessage(response.ok ? "Invitation envoyée. Le membre recevra un e-mail pour activer son compte." : (result.error || "Impossible d'envoyer l'invitation."));
+    if (response.ok) setInviteEmail("");
+    setBusy(false);
+  }
+
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut();
-    setUserEmail(null); setIsOwner(false);
     setMessage("Vous êtes déconnecté.");
     setMode("login");
   }
@@ -118,11 +136,16 @@ export default function TeamPage() {
       <div className="team-panel">
         {!supabase ? <div className="team-card"><h2>Configuration en cours</h2><p>Les paramètres Supabase ne sont pas encore disponibles. Réessayez après le prochain déploiement.</p></div> :
         checkingSession ? <div className="team-card"><h2>Vérification de l’accès…</h2><p>Veuillez patienter.</p></div> :
-        userEmail && !isOwner ? <div className="team-card"><span className="eyebrow">Accès refusé</span><h2>Cet espace est personnel.</h2><p>Seul le propriétaire autorisé peut accéder à l’espace équipe.</p><button className="secondary team-logout" onClick={signOut}>Se déconnecter</button></div> :
-        userEmail && isOwner && mode !== "reset" ? <div className="team-card">
+        userEmail && !accessGranted ? <div className="team-card"><span className="eyebrow">Accès refusé</span><h2>Invitation requise.</h2><p>Ce compte n’a pas reçu d’invitation valide.</p><button className="secondary team-logout" onClick={signOut}>Retour</button></div> :
+        userEmail && accessGranted && mode !== "reset" ? <div className="team-card">
           <span className="eyebrow">Session active</span><h2>Bienvenue dans l'équipe.</h2>
           <p>Connecté en tant que <strong>{userEmail}</strong></p>
-          <p className="team-note">Votre compte est le seul autorisé à accéder à cet espace. Les invitations de nouveaux membres sont désactivées.</p>
+          {role === "admin" ? <><p className="team-note">Vous êtes administrateur : vous pouvez inviter de nouveaux collaborateurs.</p>
+          <form className="contact team-form" onSubmit={sendInvitation}>
+            <label htmlFor="invite-email">Adresse e-mail du nouveau membre</label>
+            <input id="invite-email" type="email" required value={inviteEmail} onChange={e=>setInviteEmail(e.target.value)} placeholder="collegue@exemple.com"/>
+            <button className="button" disabled={busy}>{busy ? "Envoi..." : "Envoyer une invitation"}</button>
+          </form></> : <p className="team-note">Votre accès a été autorisé par invitation. Contactez l’administrateur pour toute demande.</p>}
           <button className="secondary team-logout" onClick={signOut}>Se déconnecter</button>
         </div> :
         <div className="team-card">

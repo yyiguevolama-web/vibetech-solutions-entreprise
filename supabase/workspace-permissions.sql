@@ -8,12 +8,18 @@ as $$
     where p.id=(select auth.uid())
       and (
         p.role='admin'
-        or (module_name='crm' and p.job_title='Responsable commercial')
-        or (module_name='marketing' and p.job_title='Responsable marketing et communication')
-        or (module_name='finance' and p.job_title='Responsable administratif et financier')
-        or (module_name='qa' and p.job_title in ('Testeur qualité (QA)','Directeur technique'))
-        or (module_name='design' and p.job_title='Designer UI/UX')
-        or (module_name='development' and p.job_title in ('Développeur web et mobile','Directeur technique'))
+        or (
+          p.role='member'
+          and p.invited=true
+          and (
+            (module_name='crm' and p.job_title='Responsable commercial')
+            or (module_name='marketing' and p.job_title='Responsable marketing et communication')
+            or (module_name='finance' and p.job_title='Responsable administratif et financier')
+            or (module_name='qa' and p.job_title in ('Testeur qualité (QA)','Directeur technique'))
+            or (module_name='design' and p.job_title='Designer UI/UX')
+            or (module_name='development' and p.job_title in ('Développeur web et mobile','Directeur technique'))
+          )
+        )
       )
   );
 $$;

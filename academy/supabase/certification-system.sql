@@ -107,6 +107,9 @@ as $$
  limit 1;
 $$;
 
+drop policy if exists "academy quizzes visible" on public.academy_quizzes;
+revoke select on public.academy_quizzes from anon,authenticated;
+
 revoke all on function public.academy_get_final_exam(uuid) from public;
 revoke all on function public.academy_submit_final_exam(uuid,jsonb) from public;
 revoke all on function public.academy_verify_certificate(text) from public;

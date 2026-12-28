@@ -478,3 +478,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:600px){
   .mobile-menu-panel{top:72px!important;left:10px!important;right:10px!important}
 }
+
+
+/* Espace équipe : boutons clairement espacés sur ordinateur et mobile */
+.team-card .team-project-link{
+  display:flex;
+  width:100%;
+  min-height:54px;
+  margin:12px 0;
+  padding:15px 18px;
+  justify-content:center;
+  text-align:center;
+  line-height:1.4;
+  border-radius:14px;
+}
+.team-card .team-project-link + .team-project-link{margin-top:16px}
+@media(max-width:600px){
+  .team-card .team-project-link{min-height:56px;margin:14px 0;padding:15px 14px}
+  .team-card .team-project-link + .team-project-link{margin-top:16px}
+}

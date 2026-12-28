@@ -253,3 +253,35 @@ footer:before{
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Gestion collaborative des projets */
+.team-project-link{display:inline-flex;margin:8px 0 14px}
+.project-shell{max-width:1120px;margin:0 auto}
+.project-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.project-card{background:#fff;border:1px solid #e5eaf5;border-radius:20px;padding:22px;box-shadow:0 12px 35px #273b790d;transition:transform .25s,box-shadow .25s}
+.project-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px #273b7918}
+.project-card h3{font:700 19px Manrope;margin:10px 0}
+.project-card p{color:#74809a;line-height:1.65}
+.project-meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.project-pill{font-size:12px;font-weight:700;padding:6px 10px;border-radius:30px;background:#f0f3ff;color:#4b5fc2}
+.project-progress{height:8px;background:#edf0f8;border-radius:20px;overflow:hidden;margin:12px 0}
+.project-progress span{display:block;height:100%;background:linear-gradient(90deg,#3568f5,#7957e8);border-radius:20px}
+.project-form{background:#fff;border:1px solid #e5eaf5;border-radius:18px;padding:22px;margin:0 0 24px}
+.project-form label{display:block;font-weight:700;margin:10px 0 6px;color:#34415e}
+.project-form input,.project-form textarea,.project-form select{width:100%;padding:12px;border:1px solid #dfe5f3;border-radius:10px;margin-bottom:8px;background:white;color:#172554}
+.project-form textarea{min-height:90px;resize:vertical}
+.project-form button{border:0;cursor:pointer}
+.project-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.project-stat{background:#fff;border:1px solid #e8edfa;border-radius:15px;padding:17px}
+.project-stat strong{display:block;font:800 26px Manrope;color:#4964df}
+.project-stat span{font-size:13px;color:#74809a}
+.project-task-list{margin-top:18px;border-top:1px solid #edf0f8;padding-top:14px}
+.project-task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f8}
+.project-task small{display:block;color:#8993a9;margin-top:3px}
+.project-actions{display:flex;gap:8px;flex-wrap:wrap}
+.project-actions button{border:0;border-radius:9px;padding:9px 12px;background:#edf1ff;color:#3459d5;font-weight:700;cursor:pointer}
+.project-empty{background:#f8f9ff;border:1px dashed #cbd4f0;border-radius:18px;text-align:center;padding:38px;color:#74809a}
+@media(max-width:850px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.project-grid{grid-template-columns:1fr}.project-stats{grid-template-columns:repeat(2,1fr)}.project-form{padding:17px}.project-task{align-items:flex-start;flex-direction:column}}

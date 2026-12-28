@@ -60,18 +60,46 @@ export async function POST(request: NextRequest) {
     if (email === user.email.toLowerCase()) return jsonError("Cette adresse correspond déjà à votre compte.", 400);
 
     const adminClient = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: invited, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${request.nextUrl.origin}/equipe`
-    });
-    if (inviteError || !invited.user) {
-      console.error("Team invite: Supabase invitation failed", inviteError?.code);
-      return jsonError("L'invitation n'a pas pu être envoyée. Vérifiez l'adresse ou réessayez.", 400);
-    }
-    const { error: markError } = await adminClient.from("profiles")
-      .update({ invited: true, role: "member", job_title: jobTitle }).eq("id", invited.user.id);
-    if (markError) {
-      console.error("Team invite: failed to mark invited profile", markError.code);
-      return jsonError("Invitation créée, mais activation du profil incomplète. Contactez l'administrateur.", 500);
+    const { data: userPage, error: listError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (listError) return jsonError("Impossible de vérifier les anciens comptes. Réessayez.", 500);
+    const existingUser = userPage.users.find(item => item.email?.toLowerCase() === email);
+    if (existingUser) {
+      const { data: existingProfile, error: existingProfileError } = await adminClient.from("profiles")
+        .select("role,invited").eq("id", existingUser.id).maybeSingle();
+      if (existingProfileError) return jsonError("Impossible de vérifier l'ancien collaborateur.", 500);
+      if (!existingProfile || existingProfile.role !== "member" || existingProfile.invited) {
+        return jsonError("Cette adresse est déjà associée à un compte actif ou non réinvitable.", 409);
+      }
+      const { error: unbanError } = await adminClient.auth.admin.updateUserById(existingUser.id, { ban_duration: "none" });
+      if (unbanError) return jsonError("Impossible de réactiver ce compte. Contactez l'assistance.", 500);
+      const { error: markError } = await adminClient.from("profiles")
+        .update({ invited: true, role: "member", job_title: jobTitle }).eq("id", existingUser.id);
+      if (markError) {
+        await adminClient.auth.admin.updateUserById(existingUser.id, { ban_duration: "876000h" });
+        return jsonError("La réactivation du profil a échoué.", 500);
+      }
+      const { error: mailError } = await authClient.auth.resetPasswordForEmail(email, {
+        redirectTo: `${request.nextUrl.origin}/equipe`
+      });
+      if (mailError) {
+        await adminClient.from("profiles").update({ invited: false }).eq("id", existingUser.id);
+        await adminClient.auth.admin.updateUserById(existingUser.id, { ban_duration: "876000h" });
+        return jsonError("Compte réactivé puis rebloqué car l'e-mail de réinitialisation n'a pas pu être envoyé.", 502);
+      }
+    } else {
+      const { data: invited, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
+        redirectTo: `${request.nextUrl.origin}/equipe`
+      });
+      if (inviteError || !invited.user) {
+        console.error("Team invite: Supabase invitation failed", inviteError?.code);
+        return jsonError("L'invitation n'a pas pu être envoyée. Vérifiez l'adresse ou réessayez.", 400);
+      }
+      const { error: markError } = await adminClient.from("profiles")
+        .update({ invited: true, role: "member", job_title: jobTitle }).eq("id", invited.user.id);
+      if (markError) {
+        console.error("Team invite: failed to mark invited profile", markError.code);
+        return jsonError("Invitation créée, mais activation du profil incomplète. Contactez l'administrateur.", 500);
+      }
     }
     return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

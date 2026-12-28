@@ -743,3 +743,16 @@ footer a{color:#cce9ff}
 @media(max-width:600px){
  .quote-section{background-position:58% center!important}
 }
+
+
+/* Formulaire de demande de devis légèrement transparent */
+.quote-form{
+  background:rgba(255,255,255,.84)!important;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.58)!important;
+  box-shadow:0 18px 55px rgba(12,24,45,.22)!important;
+}
+.quote-form input,.quote-form textarea,.quote-form select{
+  background:rgba(255,255,255,.92)!important;
+}

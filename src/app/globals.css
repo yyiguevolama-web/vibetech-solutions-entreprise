@@ -327,3 +327,73 @@ footer:before{
 .mfa-qr{display:grid;justify-items:center;gap:12px;padding:18px;margin:18px 0;border:1px solid #e6eaf5;border-radius:16px;background:#f8f9ff;overflow-wrap:anywhere;text-align:center}
 .mfa-qr img{width:min(240px,100%);height:auto;background:#fff;padding:12px;border-radius:12px}
 .mfa-qr strong{font-size:13px;letter-spacing:.5px}
+
+
+/* VibeTech mobile-first usability pass */
+:root{--vt-mobile-gutter:clamp(16px,5vw,24px)}
+html{scroll-padding-top:76px}
+body{min-width:320px}
+main{width:100%;min-width:0}
+main>*{min-width:0}
+input,select,textarea,button{max-width:100%}
+button,a,.tool-tab{touch-action:manipulation}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:3px solid rgba(76,104,235,.45);outline-offset:3px
+}
+@media(max-width:768px){
+  header{position:sticky;top:0;z-index:30}
+  .mobile-menu{z-index:35}
+  .mobile-menu nav{z-index:36}
+  .section{width:100%;padding-left:var(--vt-mobile-gutter);padding-right:var(--vt-mobile-gutter)}
+  .project-shell,.team-panel,.tool-panel,.contact{width:100%;max-width:100%;min-width:0}
+  .project-toolbar{align-items:stretch;gap:12px}
+  .project-toolbar>*{min-width:0}
+  .project-stats{gap:10px}
+  .project-stat{min-width:0;padding:14px}
+  .project-stat strong{font-size:clamp(20px,6vw,26px);overflow-wrap:anywhere}
+  .project-grid,.collab-grid{grid-template-columns:minmax(0,1fr)}
+  .project-card,.project-form,.team-card,.tool-panel{min-width:0}
+  .project-form input,.project-form textarea,.project-form select,
+  .tool-form input,.tool-form textarea,.tool-form select{min-width:0;font-size:16px}
+  .tool-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 2px 12px;scrollbar-width:thin}
+  .tool-tab{flex:0 0 auto;white-space:nowrap;min-height:44px}
+  .team-form>div[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:14px 0;border-bottom:1px solid #edf0f8}
+  .team-form>div[style*="grid-template-columns"]>div{min-width:0}
+  .team-form select,.team-form input{min-width:0;width:100%}
+  .team-form>div[style*="grid-template-columns"] button{width:100%}
+  .team-project-link{display:flex;width:100%;justify-content:center;text-align:center}
+  .chat-list{max-height:min(52dvh,440px);padding:12px 2px}
+  .chat-message{max-width:94%;overflow-wrap:anywhere}
+  .chat-compose textarea{font-size:16px;min-height:100px}
+  .activity-item{min-width:0}
+  .mfa-qr{padding:14px}
+  .mfa-qr img{width:min(220px,75vw)}
+  .pagehero{padding-left:var(--vt-mobile-gutter);padding-right:var(--vt-mobile-gutter)}
+  footer{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+}
+@media(max-width:480px){
+  header{height:64px;padding-left:12px;padding-right:12px}
+  .logo{font-size:17px}
+  .mobile-menu summary{min-width:44px;min-height:44px;padding:0 10px;font-size:13px}
+  header>.button{display:none}
+  .mobile-menu nav{top:64px;left:10px;right:10px;max-height:calc(100dvh - 76px);padding:8px}
+  .mobile-menu nav a{padding:14px 12px;font-size:15px}
+  .hero{padding:42px 18px 34px}
+  .hero h1{font-size:clamp(34px,10vw,44px)}
+  .section{padding-top:44px;padding-bottom:44px}
+  .project-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project-task{gap:9px}
+  .project-actions{width:100%}
+  .project-actions button{flex:1 1 100%;min-height:44px}
+  .tool-tabs{margin:18px -2px}
+  .tool-form{gap:10px}
+  .team-card{padding:20px 16px}
+  .team-card h2{font-size:24px}
+  .team-note{overflow-wrap:anywhere}
+  .chat-message{max-width:100%;padding:11px 12px}
+  .notification-read,.notification-link{min-height:40px;margin-right:6px}
+  .banner{padding:22px 18px}
+}
+@media(hover:none){
+  .button:hover,.secondary:hover,.project-card:hover,.project-stat:hover,.card:hover{transform:none;box-shadow:initial;filter:none}
+}

@@ -813,3 +813,59 @@ button,a{-webkit-tap-highlight-color:transparent}
  }
  .module-hero{min-height:170px!important}
 }
+
+
+/* Accueil premium — VibeTech Academy */
+.home-showcase{margin:28px 0 54px;color:#182b48}
+.home-welcome-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:28px;align-items:center;padding:34px 38px;border:1px solid #e2eaf5;border-radius:26px;background:linear-gradient(135deg,#fff 0%,#f4f7ff 62%,#edf3ff 100%);box-shadow:0 18px 50px rgba(22,48,86,.07);overflow:hidden}
+.home-eyebrow,.home-section-heading>div>span{font-size:10px;font-weight:850;letter-spacing:2px;color:#4775c6}
+.home-welcome-row h2{font-size:clamp(30px,4vw,49px);line-height:1.08;letter-spacing:-1.8px;margin:14px 0;color:#122746}
+.home-welcome-row h2 em{font-style:normal;color:#4778e6}
+.home-welcome-row p{max-width:570px;color:#687a94;font-size:14px;line-height:1.8}
+.home-welcome-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px}
+.home-cta{background:linear-gradient(120deg,#326be9,#654de0)!important;color:white!important;border:0!important;box-shadow:0 10px 25px #416be43b}
+.home-link{border:0;background:transparent;color:#385d9e;font-weight:800;cursor:pointer}
+.home-visual-card{position:relative;min-height:270px;padding:28px;border-radius:22px;overflow:hidden;color:white;background:radial-gradient(circle at 75% 25%,#638cf0 0,transparent 35%),linear-gradient(135deg,#102746,#1e467b 60%,#473d9a);box-shadow:0 18px 35px #17365d35}
+.home-visual-card:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff35;border-radius:50%;right:-65px;top:30px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 50px #ffffff08}
+.home-visual-glow{position:absolute;width:160px;height:160px;border-radius:50%;right:25px;bottom:-75px;background:#8daeff55;filter:blur(15px)}
+.home-visual-label{font-size:9px;letter-spacing:2px;color:#c4d7ff;font-weight:800}
+.home-visual-card>strong{display:block;position:relative;z-index:1;margin-top:20px;font-size:clamp(31px,4vw,46px);line-height:1.05;letter-spacing:3px}
+.home-visual-card>strong b{color:#9dbaff}
+.home-visual-foot{position:absolute;bottom:22px;left:28px;right:28px;display:flex;justify-content:space-between;gap:8px;color:#d0def5;font-size:8px;letter-spacing:1px}
+.home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 46px}
+.home-metrics>div{padding:19px 21px;border:1px solid #e4eaf3;border-radius:17px;background:white;box-shadow:0 8px 24px #152d4b08}
+.home-metrics span,.home-metrics small{display:block;color:#7a8ba2;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.home-metrics strong{display:block;margin:6px 0 2px;color:#19365f;font-size:30px;letter-spacing:-1px}
+.home-metrics small{font-size:11px;letter-spacing:0;font-weight:500}
+.home-section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 18px}
+.home-section-heading h2{margin:7px 0 5px;font-size:25px;letter-spacing:-.6px;color:#172d4e}
+.home-section-heading p{margin:0;color:#75859a;font-size:12px}
+.home-section-heading>button{border:0;background:transparent;color:#3d68b9;font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer}
+.home-domains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:46px}
+.home-domains button{display:flex;flex-direction:column;align-items:flex-start;min-height:166px;padding:19px;border:1px solid #e2eaf5;border-radius:18px;background:linear-gradient(145deg,#fff,#f7f9ff);text-align:left;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.home-domains button:hover,.home-featured-card:hover{transform:translateY(-4px);border-color:#b9cbed;box-shadow:0 16px 32px #1a37631a}
+.home-domains i{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#eaf1ff;color:#416ed0;font-style:normal;font-size:22px}
+.home-domains strong{margin:13px 0 4px;color:#1c3558;font-size:14px}
+.home-domains small{color:#7b8aa0;font-size:10px;line-height:1.5}
+.home-domains b{margin-top:auto;padding-top:13px;color:#4773c8;font-size:10px}
+.home-course-heading{margin-top:4px}
+.home-featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-featured-card{overflow:hidden;border:1px solid #e3eaf4;border-radius:18px;background:#fff;box-shadow:0 10px 28px #162d4b0b;transition:transform .2s,box-shadow .2s}
+.home-featured-image{height:145px;background-size:cover;background-position:center;display:flex;align-items:flex-start;justify-content:space-between;padding:13px}
+.home-featured-image span{padding:6px 9px;border-radius:20px;background:#ffffffdf;color:#23416d;font-size:9px;font-weight:850}
+.home-featured-image b{color:white;font-size:23px;text-shadow:0 2px 8px #0008}
+.home-featured-body{padding:16px}
+.home-featured-body>small{color:#5b7dc0;font-size:10px;font-weight:800}
+.home-featured-body h3{min-height:43px;margin:8px 0;color:#1a3153;font-size:15px;line-height:1.4}
+.home-featured-body p{min-height:54px;margin:0 0 15px;color:#77869a;font-size:11px;line-height:1.6}
+.home-featured-body button{width:100%;padding:11px;border:1px solid #dce6f5;border-radius:10px;background:#f5f8ff;color:#3764b4;font-size:11px;font-weight:800;cursor:pointer}
+.home-empty-courses{padding:30px;border:1px dashed #cbd8e9;border-radius:18px;background:#f8faff;color:#526681}
+.home-empty-courses p{font-size:12px}
+.home-empty-courses button{border:0;background:transparent;color:#3868bf;font-weight:800;cursor:pointer}
+.home-bottom-banner{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:44px;padding:30px 34px;border-radius:22px;color:white;background:linear-gradient(110deg,#142b4c,#244d81 65%,#4a50a2);box-shadow:0 18px 35px #17365d24}
+.home-bottom-banner span{font-size:9px;letter-spacing:2px;font-weight:850;color:#bcd1ff}
+.home-bottom-banner h2{margin:9px 0;font-size:clamp(21px,3vw,30px);line-height:1.2}
+.home-bottom-banner p{margin:0;color:#d4e0f1;font-size:12px}
+.home-bottom-banner button{flex:0 0 auto;padding:14px 18px;border:0;border-radius:12px;background:white;color:#234a82;font-weight:850;cursor:pointer}
+@media(max-width:950px){.home-welcome-row{grid-template-columns:1fr  .8fr;padding:25px}.home-domains,.home-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-showcase{margin:15px 0 35px}.home-welcome-row{grid-template-columns:1fr;padding:22px 18px;gap:17px;border-radius:20px}.home-welcome-row h2{font-size:31px}.home-welcome-row p{font-size:12px}.home-visual-card{min-height:205px}.home-visual-card>strong{font-size:38px}.home-metrics{gap:8px;margin:13px 0 34px}.home-metrics>div{padding:14px;border-radius:14px}.home-metrics strong{font-size:25px}.home-section-heading{align-items:flex-start;flex-direction:column;gap:9px;margin-bottom:14px}.home-section-heading h2{font-size:21px}.home-domains{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:34px}.home-domains button{min-height:150px;padding:13px}.home-domains strong{font-size:12px}.home-domains small{font-size:9px}.home-featured-grid{grid-template-columns:1fr;gap:12px}.home-featured-card{display:grid;grid-template-columns:118px minmax(0,1fr)}.home-featured-image{height:100%;min-height:180px;padding:9px;flex-direction:column}.home-featured-image span{font-size:8px}.home-featured-body{padding:13px}.home-featured-body h3{min-height:0;font-size:14px}.home-featured-body p{min-height:0;font-size:10px;margin-bottom:10px}.home-featured-body button{padding:9px;font-size:10px}.home-bottom-banner{align-items:flex-start;flex-direction:column;padding:22px 19px;border-radius:18px;margin-top:30px}.home-bottom-banner h2{font-size:22px}.home-bottom-banner button{width:100%}}

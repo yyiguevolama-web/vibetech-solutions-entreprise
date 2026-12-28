@@ -38,7 +38,7 @@ export default function TeamPage() {
     setAccessGranted(allowed);
     if (allowed && profile?.role === "admin") {
       const { data: factors } = await supabase.auth.mfa.listFactors();
-      const verifiedTotp = factors.totp.some(factor => factor.status === "verified");
+      const verifiedTotp = factors?.totp.some(factor => factor.status === "verified") ?? false;
       const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (!verifiedTotp || assurance.currentLevel !== "aal2") {
         setCheckingSession(false);

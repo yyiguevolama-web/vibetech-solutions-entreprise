@@ -59,7 +59,7 @@ export default function MyWorkspacePage(){
  }
  if(loading)return <main><section className="section"><div className="team-card"><h2>Préparation de votre espace…</h2></div></section></main>;
  return <main>
-  <section className="pagehero"><span className="eyebrow">Espace professionnel · VibeTech</span><h1>Bonjour, bienvenue dans votre espace.</h1><p>Votre poste : {jobTitle}. Retrouvez ici vos missions, vos priorités professionnelles et les projets communs de l’entreprise.</p></section>
+  <section className="pagehero hero-mon-espace"><span className="eyebrow">Espace professionnel · VibeTech</span><h1>Bonjour, bienvenue dans votre espace.</h1><p>Votre poste : {jobTitle}. Retrouvez ici vos missions, vos priorités professionnelles et les projets communs de l’entreprise.</p></section>
   <section className="section"><div className="project-shell">
    <div className="project-toolbar"><div><span className="eyebrow">Mon tableau de bord</span><h2 style={{margin:"8px 0"}}>{jobTitle}</h2><p style={{color:"#74809a"}}>{user?.email}</p></div><div className="project-actions"><Link className="secondary" href="/equipe">Espace équipe</Link><Link className="secondary" href="/equipe/outils">Mes outils métier</Link><Link className="secondary" href="/equipe/collaboration">Messagerie & activité</Link><Link className="secondary" href="/equipe/analytique">Analytique</Link><Link className="secondary" href="/equipe/clients">Clients</Link><Link className="secondary" href="/equipe/performance">Performances</Link><Link className="button" href="/equipe/projets">Tous les projets</Link></div></div>
    {error&&<p className="team-message" role="status">{error}</p>}

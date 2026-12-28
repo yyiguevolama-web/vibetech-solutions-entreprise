@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -140,6 +141,7 @@ export default function TeamPage() {
         userEmail && accessGranted && mode !== "reset" ? <div className="team-card">
           <span className="eyebrow">Session active</span><h2>Bienvenue dans l'équipe.</h2>
           <p>Connecté en tant que <strong>{userEmail}</strong></p>
+          <Link className="button team-project-link" href="/equipe/projets">Ouvrir la gestion des projets →</Link>
           {role === "admin" ? <><p className="team-note">Vous êtes administrateur : vous pouvez inviter de nouveaux collaborateurs.</p>
           <form className="contact team-form" onSubmit={sendInvitation}>
             <label htmlFor="invite-email">Adresse e-mail du nouveau membre</label>

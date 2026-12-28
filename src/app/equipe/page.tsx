@@ -207,6 +207,9 @@ export default function TeamPage() {
           <Link className="button team-project-link" href="/equipe/mon-espace">Ouvrir mon espace professionnel →</Link>
           <Link className="secondary team-project-link" href="/equipe/projets">Voir les projets de toute l’équipe →</Link>
           <Link className="secondary team-project-link" href="/equipe/collaboration">Messagerie & activité →</Link>
+          <Link className="secondary team-project-link" href="/equipe/analytique">Tableau de bord intelligent →</Link>
+          <Link className="secondary team-project-link" href="/equipe/clients">Portefeuille clients (CRM) →</Link>
+          <Link className="secondary team-project-link" href="/equipe/performance">Performances de l’équipe →</Link>
           {role === "admin" ? <><p className="team-note">Vous êtes administrateur : vous pouvez inviter de nouveaux collaborateurs.</p>
           <form className="contact team-form" onSubmit={sendInvitation}>
             <label htmlFor="invite-email">Adresse e-mail du nouveau membre</label>

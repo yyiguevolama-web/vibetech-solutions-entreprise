@@ -2,6 +2,40 @@
 -- Migration additive: ne supprime aucun compte, projet ou tâche.
 begin;
 
+-- Exiger une session MFA de niveau AAL2 pour les administrateurs,
+-- y compris lors d'un accès direct à Supabase (sans passer par l'interface web).
+create or replace function public.is_team_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role = 'admin'
+      and (select auth.jwt() ->> 'aal') = 'aal2'
+  );
+$;
+
+create or replace function public.is_team_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select public.is_team_admin() or exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role = 'member'
+      and p.invited = true
+  );
+$;
+
 -- 1) Réduire les privilèges de modification des profils.
 drop policy if exists "Members can update own basic profile" on public.profiles;
 revoke update on table public.profiles from anon, authenticated;

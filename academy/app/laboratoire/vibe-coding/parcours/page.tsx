@@ -37,6 +37,8 @@ export default function VibeCodingPathPage() {
   const [chatError, setChatError] = useState("");
   const [siteCode, setSiteCode] = useState(starterSite);
   const [siteView, setSiteView] = useState<"code"|"preview">("code");
+  const [siteCreated, setSiteCreated] = useState(false);
+  const [showSite, setShowSite] = useState(false);
   const [suggestedCode, setSuggestedCode] = useState("");
   useEffect(() => {
     try {
@@ -47,7 +49,7 @@ export default function VibeCodingPathPage() {
         if (parsed.notes && typeof parsed.notes === "object") setNotes(parsed.notes);
         if (Number.isInteger(parsed.active)) setActive(Math.min(modules.length - 1, Math.max(0, parsed.active)));
         const savedSite = localStorage.getItem("vibetech-vibe-student-site");
-        if (savedSite && savedSite.includes("<html")) setSiteCode(savedSite);
+        if (savedSite && savedSite.includes("<html")) { setSiteCode(savedSite); setSiteCreated(savedSite !== starterSite); }
         const savedChat = localStorage.getItem("vibetech-vibe-chat-v1");
         if (savedChat) {
           const parsedChat = JSON.parse(savedChat);
@@ -89,7 +91,7 @@ export default function VibeCodingPathPage() {
       const completed=typeof data.reply==="string"&&data.reply.includes("[ETAPE_TERMINEE]");
       const reply=String(data.reply).replace("[ETAPE_TERMINEE]","").trim();
       const htmlMatch=reply.match(/```(?:html)?\s*([\s\S]*?<html[\s\S]*?)```/i);
-      if(htmlMatch){const candidate=htmlMatch[1].trim();setSiteCode(candidate);setSiteView("preview");setSuggestedCode("");}
+      if(htmlMatch){const candidate=htmlMatch[1].trim();setSiteCode(candidate);setSiteCreated(true);setSuggestedCode("");setChat(old=>[...old,{role:"assistant",content:"J’ai préparé une première version de ton site. Tu peux maintenant l’ouvrir avec le bouton « Voir mon site », puis me dire ce que tu souhaites améliorer."}]);}
       setChat(old=>[...old,{role:"assistant",content:htmlMatchForMessage(reply)}]);setCanAdvance(completed);
     }catch(error:any){setChatError(error?.message||"Une erreur est survenue.");}finally{setSending(false);}
   }
@@ -101,7 +103,7 @@ export default function VibeCodingPathPage() {
     if (active < modules.length - 1) setActive(active + 1);
   }
   return <main className="path">
-    <header><Link href="/laboratoire/vibe-coding">← Retour au laboratoire</Link><div className="brand"><span>✦</span> VIBETECH <small>VIBE CODING</small></div><div className="headerProgress">{done.length} / 12 étapes terminées</div></header>
+    <header><Link href="/laboratoire/vibe-coding">← Retour au laboratoire</Link><div className="brand"><span>✦</span> VIBETECH <small>VIBE CODING</small></div><div className="headerActions">{siteCreated&&<button className="viewSiteButton" onClick={()=>setShowSite(true)}>↗ Voir mon site</button>}<div className="headerProgress">{done.length} / 12 étapes terminées</div></div></header>
     <div className="workspace">
       <aside className="stepsPanel">
         <div className="panelEyebrow">TON PARCOURS</div>
@@ -139,7 +141,7 @@ export default function VibeCodingPathPage() {
     </div>
     <style jsx>{`
       .path{min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#244d8c55,transparent 36%),#071326;color:#eef4ff;padding:0 3vw 28px;font-family:Inter,Arial,sans-serif}
-      header{height:66px;border-bottom:1px solid #ffffff1c;display:flex;align-items:center;justify-content:space-between;gap:16px}
+      header{height:66px;border-bottom:1px solid #ffffff1c;display:flex;align-items:center;justify-content:space-between;gap:16px}.headerActions{display:flex;align-items:center;gap:14px}.viewSiteButton{border:1px solid #6b9ff477;background:linear-gradient(100deg,#3678f6,#7759e9);color:white;padding:9px 13px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer}
       header a{color:#a9c7f4;text-decoration:none;font-size:12px}.brand{font-weight:900;letter-spacing:2px;font-size:12px;color:#e8f1ff}.brand>span{color:#9bbcff;font-size:19px;margin-right:7px}.brand small{display:block;margin:3px 0 0 28px;font-size:8px;letter-spacing:2px;color:#8199bb}.headerProgress{font-size:10px;color:#9eb6d7}
       .workspace{max-width:1440px;height:calc(100vh - 94px);min-height:570px;margin:14px auto 0;display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}
       .stepsPanel,.conversation{min-height:0;border:1px solid #ffffff1c;border-radius:16px;background:#10233bed;overflow:hidden}
@@ -149,8 +151,8 @@ export default function VibeCodingPathPage() {
       .conversationBody{display:flex;flex:1;min-height:0;flex-direction:column;padding:18px 24px 14px}.chatMessages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:4px 5px 15px}.welcome{max-width:520px;margin:auto;text-align:center;padding:25px}.welcomeIcon{width:45px;height:45px;display:grid;place-items:center;border-radius:14px;background:#244a79;color:#b9d0ff;font-size:22px;margin:0 auto 14px}.welcome h3{font-size:20px;margin:0 0 10px}.welcome p{font-size:12px;line-height:1.8;color:#a9bdd8}.suggestion{display:inline-block;margin-top:10px;padding:10px 13px;border:1px solid #ffffff20;background:#183657;border-radius:9px;color:#c6d9f6;font-size:10px}
       .bubble{max-width:min(780px,88%);padding:13px 15px;border-radius:13px;background:#0a192c;border:1px solid #ffffff16;align-self:flex-start}.bubble.user{align-self:flex-end;background:#1a3b66;border-color:#4d7bb455}.bubble small{font-size:8px;letter-spacing:1px;color:#8fb5ff;font-weight:900}.bubble p{white-space:pre-wrap;font-size:12px;line-height:1.75;color:#d5e2f4;margin:6px 0 0}.typing{display:flex;gap:4px;margin-top:9px}.typing i{width:5px;height:5px;border-radius:50%;background:#8fb5ff;animation:pulse 1s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}
       .chatForm{display:flex;align-items:end;gap:10px;padding:11px;border:1px solid #ffffff24;background:#08182b;border-radius:13px}.chatForm textarea{flex:1;min-width:0;max-height:150px;resize:vertical;border:0;outline:0;background:transparent;color:white;font:12px/1.6 Arial,sans-serif;padding:7px}.chatForm textarea::placeholder{color:#7189aa}.chatForm button{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:10px;background:linear-gradient(100deg,#3678f6,#7759e9);color:white;font-size:19px;cursor:pointer}.chatForm button:disabled{opacity:.45;cursor:not-allowed}.chatFooter{display:flex;justify-content:space-between;gap:10px;padding:8px 3px 0;color:#7189aa;font-size:8px}.chatError{color:#ffaaaa;font-size:10px;margin:8px}.nextHint{padding:11px 13px;border-radius:9px;background:#17483f;color:#b8f3df;font-size:11px;margin:0 0 10px}.nextHint strong{margin-right:5px}
-      @media(max-width:850px){.workspace{height:auto;min-height:calc(100vh - 90px);grid-template-columns:1fr}.stepsPanel{padding:15px}.stepsPanel h1{font-size:20px}.stepsList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}.conversation{min-height:520px}.conversationBody{min-height:400px}.stepsIntro{display:none}}
-      @media(max-width:520px){.path{padding:0 10px 12px}header{height:58px}header a{font-size:10px}.headerProgress{font-size:9px}.brand{display:none}.workspace{margin-top:10px;gap:10px}.stepsPanel{padding:12px}.stepsList{grid-template-columns:1fr 1fr;gap:3px}.stepsList button{padding:7px 5px;gap:2px 6px}.stepName{font-size:9px}.stepState{font-size:7px}.conversationHeader{padding:15px}.moduleIdentity h2{font-size:17px}.coachStatus{font-size:7px;padding:7px}.conversationBody{padding:12px}.chatFooter span:last-child{display:none}.bubble{max-width:96%}}
+      .siteOverlay{position:fixed;z-index:1000;inset:0;background:#020916eF;backdrop-filter:blur(12px);padding:3vh 3vw;display:grid;place-items:center}.siteWindow{width:min(1200px,100%);height:94vh;background:#0d1d32;border:1px solid #ffffff30;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 100px #0009}.siteWindowBar{min-height:58px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#102743;border-bottom:1px solid #ffffff20}.siteWindowBar strong{display:block;font-size:12px}.siteWindowBar span{display:block;font-size:9px;color:#9eb2cf;margin-top:3px}.siteWindowActions{display:flex;gap:8px}.siteWindowActions button{border:1px solid #ffffff24;border-radius:8px;padding:9px 12px;background:#1c3b60;color:#e8f1ff;font-size:10px;cursor:pointer}.siteWindowActions .closeSite{width:34px;padding:0}.siteFrame{width:100%;flex:1;border:0;background:white}\n      @media(max-width:850px){.workspace{height:auto;min-height:calc(100vh - 90px);grid-template-columns:1fr}.stepsPanel{padding:15px}.stepsPanel h1{font-size:20px}.stepsList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}.conversation{min-height:520px}.conversationBody{min-height:400px}.stepsIntro{display:none}}
+      @media(max-width:520px){.path{padding:0 10px 12px}header{height:58px}.headerActions{gap:7px}.viewSiteButton{padding:7px 8px;font-size:8px}header a{font-size:10px}.headerProgress{font-size:9px}.brand{display:none}.workspace{margin-top:10px;gap:10px}.stepsPanel{padding:12px}.stepsList{grid-template-columns:1fr 1fr;gap:3px}.stepsList button{padding:7px 5px;gap:2px 6px}.stepName{font-size:9px}.stepState{font-size:7px}.conversationHeader{padding:15px}.moduleIdentity h2{font-size:17px}.coachStatus{font-size:7px;padding:7px}.conversationBody{padding:12px}.chatFooter span:last-child{display:none}.bubble{max-width:96%}}
     `}</style>
   </main>;
 }

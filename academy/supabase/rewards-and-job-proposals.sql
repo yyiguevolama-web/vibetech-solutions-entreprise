@@ -48,7 +48,7 @@ begin
   select * into v_course from public.academy_courses where id = p_course_id and published = true;
   if not found then raise exception 'Formation introuvable ou non publiée.'; end if;
 
-  select * into v_result
+  select r.* into v_result
   from public.academy_results r
   join public.academy_quizzes q on q.id = r.quiz_id
   where r.user_id = v_user and q.course_id = p_course_id and r.passed = true

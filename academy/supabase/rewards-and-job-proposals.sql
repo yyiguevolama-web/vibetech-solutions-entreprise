@@ -27,6 +27,7 @@ drop policy if exists "academy admins manage proposals" on public.academy_job_pr
 create policy "academy admins manage proposals" on public.academy_job_proposals
   for all to authenticated using (public.academy_is_admin()) with check (public.academy_is_admin());
 revoke insert, update, delete on public.academy_job_proposals from anon, authenticated;
+grant select on public.academy_job_proposals to authenticated;
 
 create or replace function public.academy_submit_job_proposal(p_course_id uuid)
 returns jsonb

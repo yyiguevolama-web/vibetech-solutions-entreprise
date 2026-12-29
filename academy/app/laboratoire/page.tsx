@@ -307,17 +307,6 @@ export default function LaboratoirePage() {
   @media(max-width:700px){.projects-panel{padding:13px}.project-create{display:grid;grid-template-columns:1fr 1fr}.project-create input{grid-column:1/-1;min-height:42px;font-size:14px}.project-create button{min-height:40px}.project-list{grid-template-columns:1fr}.editor-filebar{font-size:9px}.editor-filebar small{font-size:8px}.editor-status{font-size:8px}.editor-actions button{min-height:42px}.editor-help{font-size:11px}}
 
 
-  /* Mode éditeur uniquement : l'espace Monaco occupe tout l'écran. */
-  .lab-shell{min-height:100dvh!important;height:100dvh!important;padding:0!important;overflow:hidden!important}
-  .lab-shell>header,.lab-shell>.hero,.lab-shell>.vibe-entry,.lab-shell>.lab-dashboard,.lab-shell>.tracks-section,.lab-shell>footer{display:none!important}
-  .lab-shell>.workbench{display:block!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important}
-  .workbench>.workbench-head,.workbench>.projects-panel,.workbench>.tool-panel,.workbench>.lab-note{display:none!important}
-  .workbench>.editor-layout{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
-  .editor-layout>.output-box{display:none!important}
-  .editor-layout>.editor-box{display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-  .editor-box>:not(:nth-child(5)){display:none!important}
-  .editor-box>:nth-child(5){display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important}
-
   `}</style>
  </main>;
 }

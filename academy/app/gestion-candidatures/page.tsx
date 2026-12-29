@@ -25,7 +25,7 @@ export default function GestionCandidaturesPage() {
     const {data:profile,error:profileError} = await supabase.from("profiles").select("role").eq("id",auth.session.user.id).single();
     if(profileError || profile?.role!=="admin"){setError("Cette page est réservée à l’administration de VibeTech Solutions Entreprise.");setLoading(false);return}
     const {data,error:queryError} = await supabase.from("academy_job_proposals").select("*").order("created_at",{ascending:false});
-    if(queryError){setError("Impossible de charger les propositions. Vérifie que le script SQL a bien été exécuté.");setLoading(false);return}
+    if(queryError){setError(`Erreur Supabase lors du chargement : ${queryError.message} (code : ${queryError.code || "inconnu"}). Vérifie que la table academy_job_proposals existe et que les droits SELECT sont accordés à authenticated.`);setLoading(false);return}
     const rows=(data||[]) as Proposal[]; setItems(rows);
     const userIds=Array.from(new Set(rows.map(x=>x.user_id))); const courseIds=Array.from(new Set(rows.map(x=>x.course_id)));
     const [p,c]=await Promise.all([

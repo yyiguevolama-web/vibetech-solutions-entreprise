@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { supabase } from "../../../../lib/supabase";
 
 const modules = [
   { title: "Cadrer le besoin", goal: "Comprendre le problème réel avant de demander du code à l’IA.", lesson: ["Décris la situation actuelle et les difficultés rencontrées.", "Identifie les utilisateurs concernés et leurs besoins.", "Formule un objectif mesurable et les critères de réussite."], task: "Rédige le problème en 5 à 8 lignes, désigne les utilisateurs et définis trois critères de réussite.", deliverable: "Une fiche de cadrage validée." },
@@ -25,6 +26,11 @@ export default function VibeCodingPathPage() {
   const [done, setDone] = useState<number[]>([]);
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [ready, setReady] = useState(false);
+  const [chat, setChat] = useState<{role:"user"|"assistant";content:string}[]>([]);
+  const [chatInput, setChatInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [canAdvance, setCanAdvance] = useState(false);
+  const [chatError, setChatError] = useState("");
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey);
@@ -40,6 +46,31 @@ export default function VibeCodingPathPage() {
   useEffect(() => {
     if (ready) localStorage.setItem(storageKey, JSON.stringify({ active, done, notes }));
   }, [active, done, notes, ready]);
+  useEffect(() => {
+    setChat([{role:"assistant",content:"Bonjour ! Je suis ton coach IA VibeTech. Lis la leçon, réalise l’exercice puis partage ton travail. Je vais t’aider à l’améliorer et vérifier le livrable avant de débloquer la suite."}]);
+    setCanAdvance(false); setChatError("");
+  }, [active]);
+  async function sendToCoach(event?: React.FormEvent) {
+    event?.preventDefault();
+    const value=chatInput.trim();
+    if(!value||sending)return;
+    if(value.toLowerCase()==="suivant"){
+      if(!canAdvance){setChat(old=>[...old,{role:"user",content:value},{role:"assistant",content:"Pas encore ! Termine d’abord l’exercice avec moi. Je te demanderai d’écrire suivant lorsque ton travail sera suffisant."}]);setChatInput("");return;}
+      setDone(old=>old.includes(active)?old:[...old,active]);setChatInput("");setCanAdvance(false);
+      if(active<modules.length-1)setActive(active+1);
+      else setChat(old=>[...old,{role:"assistant",content:"Félicitations ! Tu as terminé les 12 modules du parcours."}]);
+      return;
+    }
+    const next=[...chat,{role:"user" as const,content:value}];setChat(next);setChatInput("");setSending(true);setChatError("");
+    try{
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!session?.access_token)throw new Error("Connecte-toi à ton compte VibeTech pour utiliser le coach IA.");
+      const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"vibe-course",course:{title:current.title,goal:current.goal,lesson:current.lesson,task:current.task,deliverable:current.deliverable,project:notes[active]||""},messages:next})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Le coach IA n’a pas pu répondre.");
+      const completed=typeof data.reply==="string"&&data.reply.includes("[ETAPE_TERMINEE]");
+      setChat(old=>[...old,{role:"assistant",content:String(data.reply).replace("[ETAPE_TERMINEE]","").trim()}]);setCanAdvance(completed);
+    }catch(error:any){setChatError(error?.message||"Une erreur est survenue.");}finally{setSending(false);}
+  }
   const current = modules[active];
   const progress = Math.round(done.length / modules.length * 100);
   const canOpen = (index: number) => index === 0 || done.includes(index - 1) || done.includes(index);

@@ -119,7 +119,7 @@ export default function VibeCodingLabPage() {
         <div className="heroVisual"><div className="orb">✦</div><div className="floating f1">⌘ Prompt engineering</div><div className="floating f2">▣ Interface web</div><div className="floating f3">✓ Tests & qualité</div><div className="visualCore"><span>VIBE</span><strong>BUILD</strong><small>CREATE WITH INTENTION</small></div></div>
       </section>
 
-      <section className="courseLaunch"><div><span>PARCOURS PROFESSIONNEL · 12 MODULES</span><h2>Apprends le Vibe Coding en construisant ton propre projet.</h2><p>Leçons, ateliers pratiques, livrables et progression guidée, du cadrage jusqu’à la présentation finale.</p></div><Link href="/laboratoire/vibe-coding/parcours">Commencer la formation guidée →</Link></section>
+      <section className="courseLaunch"><div><span>PARCOURS PROFESSIONNEL · 12 MODULES</span><h2>Apprends le Vibe Coding en construisant ton propre projet.</h2><p>Leçons, ateliers pratiques, livrables et progression guidée, du cadrage jusqu’à la présentation finale.</p></div><Link href="/laboratoire/vibe-coding/parcours">Entrer dans le laboratoire Vibe Coding →</Link></section>
 
       <section className="workspace">
         <div className="sectionHead"><div><div className="eyebrow">ESPACE DE TRAVAIL</div><h2>Atelier de création</h2><p>Prépare ton projet, formule les instructions puis expérimente dans l'éditeur.</p></div><div className="status"><i /> Environnement local</div></div>

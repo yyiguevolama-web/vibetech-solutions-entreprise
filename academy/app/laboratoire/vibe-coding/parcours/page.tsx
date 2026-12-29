@@ -23,7 +23,7 @@ const modules = [
 const storageKey = "vibetech-vibe-course-progress-v1";
 const starterSite = `<!doctype html>\n<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon projet Vibe Coding</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef3ff;color:#17233d;min-height:100vh;display:grid;place-items:center;padding:24px}.card{max-width:680px;background:white;padding:40px;border-radius:24px;box-shadow:0 20px 70px #243d7020}.tag{color:#3868e8;font-size:12px;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(32px,6vw,54px);margin:18px 0}p{line-height:1.7;color:#62708a}button{background:#3868e8;color:white;border:0;border-radius:10px;padding:13px 18px;cursor:pointer}</style></head><body><main class="card"><span class="tag">VIBETECH · VIBE CODING</span><h1>Ton idée devient un site web.</h1><p>Décris ton projet au coach IA. Il t’aidera à construire ton site étape par étape.</p><button type="button">Tester mon site</button></main></body></html>`;
 
-function htmlMatchForMessage(reply: string) { return reply.replace(/```(?:html)?[\\s\\S]*?```/gi, "Le site a été généré et intégré directement dans ton espace de création. Ouvre l’aperçu ou l’éditeur pour le consulter et demander des modifications."); }
+function htmlMatchForMessage(reply: string) { return reply.replace(/```(?:html)?[\s\S]*?```/gi, "Le site a été généré et intégré directement dans ton espace de création. Ouvre l’aperçu ou l’éditeur pour le consulter et demander des modifications."); }
 
 export default function VibeCodingPathPage() {
   const [active, setActive] = useState(0);
@@ -78,7 +78,7 @@ export default function VibeCodingPathPage() {
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Le coach IA n’a pas pu répondre.");
       const completed=typeof data.reply==="string"&&data.reply.includes("[ETAPE_TERMINEE]");
       const reply=String(data.reply).replace("[ETAPE_TERMINEE]","").trim();
-      const htmlMatch=reply.match(/```(?:html)?\\s*([\\s\\S]*?<html[\\s\\S]*?)```/i);
+      const htmlMatch=reply.match(/```(?:html)?\s*([\s\S]*?<html[\s\S]*?)```/i);
       if(htmlMatch){const candidate=htmlMatch[1].trim();setSiteCode(candidate);setSiteView("preview");setSuggestedCode("");}
       setChat(old=>[...old,{role:"assistant",content:htmlMatchForMessage(reply)}]);setCanAdvance(completed);
     }catch(error:any){setChatError(error?.message||"Une erreur est survenue.");}finally{setSending(false);}

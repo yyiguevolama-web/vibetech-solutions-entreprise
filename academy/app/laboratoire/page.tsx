@@ -17,7 +17,7 @@ const tracks: Track[] = [
  {id:"office",title:"Bureautique",category:"Productivité",description:"Entraîne-toi aux formules de tableur et aux calculs professionnels.",tools:["Excel","Formules","Données"],color:"#5baf7d",kind:"office"},
  {id:"design",title:"Design UI/UX",category:"Création",description:"Teste une palette, une hiérarchie visuelle et un mini design system.",tools:["Couleurs","Interface","Accessibilité"],color:"#a18ae8",kind:"design"},
  {id:"marketing",title:"Marketing digital",category:"Business",description:"Calcule les indicateurs d'une campagne et interprète les résultats.",tools:["Acquisition","Conversion","ROI"],color:"#d59a52",kind:"marketing"},
- {id:"agile",title:"Gestion de projet agile",category:"Business",description:"Organise un sprint et répartis les tâches d'une équipe.",tools:["Kanban","Sprint","Priorités"],color:"#55a6bf",kind:"agile"},
+ {id:"agile",title:"Management & gestion d’entreprise",category:"Business",description:"Pilote une entreprise : finances, opérations et équipe.",tools:["Finance","Opérations","Équipe"],color:"#55a6bf",kind:"agile"},
  {id:"qa",title:"Tests logiciels et qualité",category:"Qualité",description:"Prépare des cas de test et vérifie les critères d'acceptation.",tools:["Scénarios","Résultats","Bugs"],color:"#8eaa68",kind:"qa"}
 ];
 

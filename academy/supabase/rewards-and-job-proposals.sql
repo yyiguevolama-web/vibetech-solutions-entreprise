@@ -192,8 +192,8 @@ as $$
   union all select 'xp_100', 'Énergie 100', 'Atteins 100 XP au total.', xp >= 100, least(xp,100), 100 from stats
   union all select 'xp_500', 'Explorateur', 'Atteins 500 XP au total.', xp >= 500, least(xp,500), 500 from stats
   union all select 'streak_7', 'Régularité', 'Apprends pendant 7 jours consécutifs.', streak >= 7, least(streak,7), 7 from stats
-  union all select 'month_100', 'Champion du mois', 'Gagne 100 XP pendant le mois en cours.', month_xp >= 100, least(month_xp,100), 100 from stats
-  union all select 'month_300', 'Légende mensuelle', 'Gagne 300 XP pendant le mois en cours.', month_xp >= 300, least(month_xp,300), 300 from stats;
+  union all select 'month_100', 'Champion du mois', 'Gagne 100 XP pendant le mois en cours.', month_xp >= 100, least(month_xp,100)::integer, 100 from stats
+  union all select 'month_300', 'Légende mensuelle', 'Gagne 300 XP pendant le mois en cours.', month_xp >= 300, least(month_xp,300)::integer, 300 from stats;
 $$;
 
 revoke all on function public.academy_submit_job_proposal(uuid) from public;

@@ -48,16 +48,26 @@ export default function VibeCodingPathPage() {
         if (Number.isInteger(parsed.active)) setActive(Math.min(modules.length - 1, Math.max(0, parsed.active)));
         const savedSite = localStorage.getItem("vibetech-vibe-student-site");
         if (savedSite && savedSite.includes("<html")) setSiteCode(savedSite);
+        const savedChat = localStorage.getItem("vibetech-vibe-chat-v1");
+        if (savedChat) {
+          const parsedChat = JSON.parse(savedChat);
+          if (Array.isArray(parsedChat)) setChat(parsedChat.filter((m: any) => ["user", "assistant"].includes(m?.role) && typeof m?.content === "string"));
+        }
       }
     } catch {}
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) { localStorage.setItem(storageKey, JSON.stringify({ active, done, notes })); localStorage.setItem("vibetech-vibe-student-site", siteCode); }
-  }, [active, done, notes, ready, siteCode]);
+    if (ready) {
+      localStorage.setItem(storageKey, JSON.stringify({ active, done, notes }));
+      localStorage.setItem("vibetech-vibe-student-site", siteCode);
+      localStorage.setItem("vibetech-vibe-chat-v1", JSON.stringify(chat.slice(-80)));
+    }
+  }, [active, done, notes, ready, siteCode, chat]);
   useEffect(() => {
-    setChat([{role:"assistant",content:"Bonjour ! Je suis ton coach IA VibeTech. Lis la leçon, réalise l’exercice puis partage ton travail. Je vais t’aider à l’améliorer et vérifier le livrable avant de débloquer la suite."}]);
-    setCanAdvance(false); setChatError(""); setSuggestedCode("");
+    setCanAdvance(false);
+    setChatError("");
+    setSuggestedCode("");
   }, [active]);
   async function sendToCoach(event?: React.FormEvent) {
     event?.preventDefault();

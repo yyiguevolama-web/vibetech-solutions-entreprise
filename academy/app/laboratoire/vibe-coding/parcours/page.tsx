@@ -142,6 +142,7 @@ export default function VibeCodingPathPage() {
     <style jsx>{`
 
       .path{min-height:100vh;background:#f6f7f9;color:#20242b;padding:0 28px 28px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      .path,.path h1,.path h2,.path h3,.path p,.path span,.path small,.path label,.path a,.path strong{color:#20242b}.path .stepsIntro,.path .progressText,.path .stepState,.path .moduleIdentity p,.path .chatFooter,.path header a{color:#59636f}.path .bubble p{color:#26313d}.path .bubble.user p,.path .bubble.user small,.path .viewSiteButton,.path .siteWindowActions button{color:#fff}.path .chatForm textarea{color:#20242b}.path .chatForm textarea::placeholder{color:#68727e;opacity:1}.path .chatError{color:#b4232c}.path .nextHint{color:#245b38}.path .nextHint strong{color:#245b38}
       header{height:72px;max-width:1680px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e7eb;gap:18px}
       header a{font-size:12px;color:#68717d;text-decoration:none;font-weight:600}
       .brand{font-size:13px;letter-spacing:1.8px;font-weight:900;color:#171a20}.brand>span{display:inline-grid;place-items:center;width:29px;height:29px;margin-right:8px;border-radius:9px;background:#171a20;color:#fff;font-size:16px}.brand small{display:block;margin:2px 0 0 39px;font-size:8px;letter-spacing:2px;color:#9299a3}

@@ -46,6 +46,7 @@ type Props = {
   language: string;
   onChange: (value: string) => void;
   onRun?: () => void;
+  fill?: boolean;
 };
 
 const languageMap: Record<string, string> = {

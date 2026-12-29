@@ -53,7 +53,7 @@ const languageMap: Record<string, string> = {
   java: "java", c: "c", cpp: "cpp", sql: "sql"
 };
 
-export default function MonacoCodeEditor({ value, language, onChange, onRun }: Props) {
+export default function MonacoCodeEditor({ value, language, onChange, onRun, fill = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<any>(null);
   const onChangeRef = useRef(onChange);
@@ -111,5 +111,5 @@ export default function MonacoCodeEditor({ value, language, onChange, onRun }: P
     if (current !== value) editor.current.setValue(value);
   }, [value]);
 
-  return <div ref={host} aria-label="Éditeur Monaco" role="region" style={{ width: "100%", height: 340, minHeight: 260, background: "#1e1e1e" }} />;
+  return <div ref={host} aria-label="Éditeur Monaco" role="region" style={{ width: "100%", height: fill ? "100%" : 340, minHeight: fill ? 0 : 260, flex: fill ? "1 1 auto" : "0 0 auto", background: "#1e1e1e" }} />;
 }

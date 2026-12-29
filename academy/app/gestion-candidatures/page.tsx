@@ -27,7 +27,7 @@ export default function GestionCandidaturesPage() {
     const {data,error:queryError} = await supabase.from("academy_job_proposals").select("*").order("created_at",{ascending:false});
     if(queryError){setError("Impossible de charger les propositions. Vérifie que le script SQL a bien été exécuté.");setLoading(false);return}
     const rows=(data||[]) as Proposal[]; setItems(rows);
-    const userIds=[...new Set(rows.map(x=>x.user_id))]; const courseIds=[...new Set(rows.map(x=>x.course_id))];
+    const userIds=Array.from(new Set(rows.map(x=>x.user_id))); const courseIds=Array.from(new Set(rows.map(x=>x.course_id)));
     const [p,c]=await Promise.all([
       userIds.length?supabase.from("profiles").select("id,full_name,email").in("id",userIds):Promise.resolve({data:[],error:null}),
       courseIds.length?supabase.from("academy_courses").select("id,title").in("id",courseIds):Promise.resolve({data:[],error:null})

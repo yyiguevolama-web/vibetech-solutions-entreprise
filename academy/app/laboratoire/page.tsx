@@ -301,6 +301,24 @@ export default function LaboratoirePage() {
   @media(max-width:700px){.projects-panel{padding:13px}.project-create{display:grid;grid-template-columns:1fr 1fr}.project-create input{grid-column:1/-1;min-height:42px;font-size:14px}.project-create button{min-height:40px}.project-list{grid-template-columns:1fr}.editor-filebar{font-size:9px}.editor-filebar small{font-size:8px}.editor-status{font-size:8px}.editor-actions button{min-height:42px}.editor-help{font-size:11px}}
 
 
+
+  /* IDE professionnel : l'espace de travail respecte la hauteur disponible */
+  .editor-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.8fr);gap:14px;align-items:stretch;height:clamp(620px,76vh,860px);min-height:620px;max-height:860px}
+  .editor-box{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:48px 36px 42px minmax(0,1fr) auto auto;grid-template-areas:"top top" "explorer filebar" "explorer tabs" "explorer code" "explorer actions" "explorer status";min-width:0;min-height:0;height:100%;overflow:hidden;background:#0b1422}
+  .editor-top{grid-area:top;min-width:0;gap:10px}.editor-top>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .editor-filebar{grid-area:filebar;display:flex;align-items:center;gap:8px;min-width:0;padding:0 12px;background:#111f31;border-bottom:1px solid #ffffff12;color:#d7e5f8;font-size:10px;overflow:hidden}.editor-filebar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.editor-filebar small{margin-left:auto;color:#8196b2;white-space:nowrap;font-size:9px}
+  .file-explorer{grid-area:explorer;min-width:0;min-height:0;max-height:none;overflow:auto;background:#101d2d;border-right:1px solid #ffffff14;padding:10px 8px}
+  .explorer-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 10px;color:#91a9c7;font-size:9px;font-weight:900;letter-spacing:1px}.explorer-heading button,.file-tab-action,.add-file{border:1px solid #ffffff1b;background:#1b3049;color:#d8e6f8;border-radius:6px;cursor:pointer}.explorer-heading button{width:25px;height:25px}
+  .explorer-tree{min-width:0;color:#c7d7eb;font-size:10px;line-height:1.8}
+  .file-tabs{grid-area:tabs;display:flex;align-items:stretch;gap:3px;min-width:0;overflow-x:auto;background:#101d2d;border-bottom:1px solid #ffffff14;padding:5px 6px 0;scrollbar-width:thin}
+  .file-tab{display:flex;align-items:center;flex:0 0 auto;max-width:220px;background:#17283e;border:1px solid #ffffff12;border-bottom:0;border-radius:7px 7px 0 0;overflow:hidden}.file-tab.active{background:#223955;border-color:#4779c9}.file-tab>button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:#cbdcf1;padding:8px 9px;font-size:9px;cursor:pointer}.file-tab-action{flex:0 0 22px;height:23px;margin-right:3px}.add-file{flex:0 0 auto;padding:0 9px;font-size:9px}
+  .editor-box>[aria-label="Éditeur Monaco"]{grid-area:code!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+  .editor-actions{grid-area:actions;min-width:0;background:#101d2d;border-top:1px solid #ffffff12;padding:8px}.editor-actions button{min-height:34px}
+  .editor-help{grid-area:help;padding:7px 10px;background:#17283e;color:#9eb4d0;font-size:9px}.editor-status{grid-area:status;display:flex;justify-content:space-between;gap:8px;padding:7px 11px;background:#0b1422;border-top:1px solid #ffffff12;color:#8299b7;font-size:9px}
+  .output-box{height:100%;min-height:0;overflow:hidden}.output-head{flex:0 0 48px}.output-box iframe{height:100%;min-height:0;flex:1 1 auto}.output-box pre{min-height:0;flex:1 1 auto}
+  @media(max-width:1050px){.editor-layout{grid-template-columns:minmax(0,1fr);height:auto;max-height:none;min-height:0}.editor-box{height:650px;min-height:560px}.output-box{height:340px;min-height:280px}}
+  @media(max-width:700px){.editor-layout{gap:10px}.editor-box{grid-template-columns:132px minmax(0,1fr);grid-template-rows:48px 34px 42px minmax(260px,1fr) auto auto;height:590px;min-height:540px}.file-explorer{padding:8px 5px}.explorer-heading{font-size:8px;letter-spacing:.5px;padding:2px 1px 8px}.file-tab>button:first-child{max-width:95px;padding:8px 6px;font-size:8px}.file-tab-action{display:none}.add-file{font-size:8px;padding:0 6px}.editor-filebar{padding:0 7px;font-size:9px}.editor-filebar small{display:none}.editor-top{padding:0 8px;font-size:8px;letter-spacing:.4px}.editor-top select{max-width:76px;padding:5px;font-size:11px}.editor-expand{padding:6px;font-size:8px;white-space:nowrap}.editor-actions{display:flex;flex-wrap:wrap;gap:5px;padding:7px}.editor-actions button{flex:1 1 28%;padding:8px 5px;font-size:9px}.editor-actions .primary{flex:1 1 100%}.editor-status{font-size:8px;padding:6px}.output-box{height:300px;min-height:260px}}
+
   `}</style>
  </main>;
 }

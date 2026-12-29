@@ -152,7 +152,90 @@ export default function VibeCodingPathPage() {
       .bubble{max-width:min(820px,82%);padding:16px 19px;border-radius:13px;background:#f1f2f4;border:1px solid #e0e3e7;backdrop-filter:blur(10px);align-self:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.12)}.bubble.user{align-self:flex-end;background:#e5e8ec;border-color:#aeb5bf55}.bubble small{font-size:8px;letter-spacing:1px;color:#697481;font-weight:900}.bubble p{white-space:pre-wrap;font-size:13px;line-height:1.8;color:#303741;margin:6px 0 0}.typing{display:flex;gap:4px;margin-top:9px}.typing i{width:5px;height:5px;border-radius:50%;background:#d5b2ff;animation:pulse 1s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}
       .chatForm{display:flex;align-items:end;gap:12px;padding:14px;border:1px solid #d8dce2;background:#f5f6f7;backdrop-filter:blur(14px);border-radius:14px;box-shadow:0 10px 35px rgba(0,0,0,.2)}.chatForm textarea{flex:1;min-width:0;max-height:170px;resize:vertical;border:0;outline:0;background:transparent;color:#252a32;font:12px/1.6 Arial,sans-serif;padding:7px}.chatForm textarea::placeholder{color:#7b8490}.chatForm button{width:46px;height:46px;flex:0 0 40px;border:0;border-radius:10px;background:linear-gradient(100deg,#7d8793,#aeb5bd);color:white;font-size:19px;cursor:pointer}.chatForm button:disabled{opacity:.45;cursor:not-allowed}.chatFooter{display:flex;justify-content:space-between;gap:10px;padding:8px 3px 0;color:#7b8490;font-size:8px}.chatError{color:#ffaaaa;font-size:10px;margin:8px}.nextHint{padding:11px 13px;border-radius:9px;background:#e5ece7;color:#456451;font-size:11px;margin:0 0 10px}.nextHint strong{margin-right:5px}
       .siteOverlay{position:fixed;z-index:1000;inset:0;background:#020916eF;backdrop-filter:blur(12px);padding:3vh 3vw;display:grid;place-items:center}.siteWindow{width:min(1200px,100%);height:94vh;background:#f7f8f9;border:1px solid #d8dce2;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 100px #0009}.siteWindowBar{min-height:58px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eceef1;border-bottom:1px solid #d8dce2}.siteWindowBar strong{display:block;font-size:12px}.siteWindowBar span{display:block;font-size:9px;color:#707985;margin-top:3px}.siteWindowActions{display:flex;gap:8px}.siteWindowActions button{border:1px solid #ffffff24;border-radius:8px;padding:9px 12px;background:#4a2a62;color:#252a32;font-size:10px;cursor:pointer}.siteWindowActions .closeSite{width:34px;padding:0}.siteFrame{width:100%;flex:1;border:0;background:white}\n      @media(max-width:850px){.workspace{height:auto;min-height:calc(100vh - 90px);grid-template-columns:1fr;gap:12px;margin-top:12px}.stepsPanel{padding:15px}.stepsPanel h1{font-size:20px}.stepsList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}.conversation{min-height:520px}.conversationBody{min-height:400px}.stepsIntro{display:none}}
-      @media(max-width:520px){.path{padding:0 10px 12px}.conversationHeader{padding:15px}.conversationBody{padding:12px}header{height:58px}.headerActions{gap:7px}.viewSiteButton{padding:7px 8px;font-size:8px}header a{font-size:10px}.headerProgress{font-size:9px}.brand{display:none}.workspace{margin-top:10px;gap:10px}.stepsPanel{padding:12px}.stepsList{grid-template-columns:1fr 1fr;gap:3px}.stepsList button{padding:7px 5px;gap:2px 6px}.stepName{font-size:9px}.stepState{font-size:7px}.conversationHeader{padding:15px}.moduleIdentity h2{font-size:17px}.coachStatus{font-size:7px;padding:7px}.conversationBody{padding:12px}.chatFooter span:last-child{display:none}.bubble{max-width:96%}}
+      @media(max-width:850px){
+        .path{padding:0 16px 20px;min-height:100dvh}
+        header{height:auto;min-height:62px;padding:10px 2px;flex-wrap:wrap;row-gap:9px}
+        header a{font-size:12px}
+        .brand{display:block;font-size:11px}
+        .headerActions{margin-left:auto;gap:9px}
+        .headerProgress{font-size:10px}
+        .workspace{height:auto;min-height:0;display:flex;flex-direction:column;gap:12px;margin:14px auto 0}
+        .stepsPanel{padding:15px 16px;border-radius:16px}
+        .stepsPanel h1{font-size:19px;margin:7px 0 3px}
+        .stepsIntro{display:block;font-size:10px}
+        .progressTrack{margin-top:12px}
+        .progressText{margin:5px 0 9px}
+        .stepsList{display:flex;gap:7px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:2px 1px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+        .stepsList button{flex:0 0 176px;min-height:54px;padding:8px;scroll-snap-align:start;background:#f7f8f9;border-color:#e6e8eb}
+        .stepsList button.selected{background:#e9ecef;border-color:#9ca5af}
+        .stepName{font-size:10px}
+        .stepState{font-size:8px}
+        .conversation{min-height:0;height:calc(100dvh - 255px);max-height:900px;border-radius:16px}
+        .conversationHeader{padding:16px 18px}
+        .conversationBody{padding:12px 16px 14px;min-height:0}
+        .chatMessages{padding:8px 2px 16px;gap:12px}
+        .welcome{padding:24px 14px}
+        .welcome h3{font-size:21px}
+        .welcome p{font-size:12px;line-height:1.7}
+        .bubble{max-width:88%;padding:13px 15px}
+        .bubble p{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+        .chatForm{gap:8px;padding:9px;border-radius:13px}
+        .chatForm textarea{font-size:16px;min-height:48px;padding:8px}
+        .chatForm button{width:44px;height:44px;flex-basis:44px}
+        .chatFooter{font-size:8px}
+        .siteOverlay{padding:0}
+        .siteWindow{width:100%;height:100dvh;border-radius:0}
+        .siteWindowBar{padding:10px 12px}
+      }
+      @media(max-width:520px){
+        .path{padding:0 9px calc(10px + env(safe-area-inset-bottom))}
+        header{min-height:56px;gap:6px}
+        header a{font-size:10px}
+        .brand{display:none}
+        .headerActions{gap:6px}
+        .viewSiteButton{padding:8px 9px;font-size:9px}
+        .headerProgress{font-size:9px;white-space:nowrap}
+        .workspace{margin-top:9px;gap:9px}
+        .stepsPanel{padding:11px 12px}
+        .panelEyebrow{font-size:8px}
+        .stepsPanel h1{font-size:17px}
+        .stepsIntro{font-size:9px}
+        .stepsList button{flex-basis:158px;min-height:50px;grid-template-columns:25px minmax(0,1fr);gap:2px 7px;padding:7px}
+        .stepNumber{width:24px;height:24px}
+        .stepName{font-size:9px}
+        .stepState{font-size:7px}
+        .conversation{height:calc(100dvh - 235px);min-height:390px}
+        .conversationHeader{padding:12px 13px;align-items:flex-start}
+        .moduleIdentity>span{font-size:8px}
+        .moduleIdentity h2{font-size:15px;margin:5px 0 3px}
+        .moduleIdentity p{font-size:9px;line-height:1.4}
+        .coachStatus{font-size:0;padding:8px;flex:0 0 auto}
+        .coachStatus i{margin:0;width:7px;height:7px}
+        .conversationBody{padding:8px 10px 10px}
+        .chatMessages{gap:10px}
+        .welcome{padding:20px 8px}
+        .welcomeIcon{width:45px;height:45px;margin-bottom:11px}
+        .welcome h3{font-size:18px}
+        .welcome p{font-size:11px}
+        .suggestion{font-size:9px;line-height:1.5}
+        .bubble{max-width:94%;padding:11px 12px;border-radius:12px}
+        .bubble small{font-size:7px}
+        .bubble p{font-size:12px;line-height:1.6}
+        .chatForm{gap:6px;padding:7px}
+        .chatForm textarea{font-size:16px;min-height:44px;max-height:120px;padding:7px}
+        .chatForm button{width:40px;height:40px;flex-basis:40px}
+        .chatFooter{padding-top:6px;font-size:7px}
+        .chatFooter span:last-child{display:none}
+        .nextHint{font-size:10px;padding:9px}
+        .siteWindowBar{min-height:54px}
+        .siteWindowActions button{padding:8px 9px;font-size:9px}
+      }
+      @media(max-height:650px) and (max-width:850px){
+        .conversation{height:calc(100dvh - 205px);min-height:330px}
+        .stepsPanel{padding-top:9px;padding-bottom:8px}
+        .stepsPanel h1{margin-top:4px}
+        .stepsList button{min-height:44px}
+      }
     `}</style>
   </main>;
 }

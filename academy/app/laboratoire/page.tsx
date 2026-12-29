@@ -123,11 +123,25 @@ export default function LaboratoirePage() {
   setBusy(true);setPreview("");
   try {
    if(language==="html"||language==="css"||language==="js"){
-    const html=language==="html"?code:samples.html;
-    const css=language==="css"?code:samples.css;
-    const js=language==="js"?code:samples.js;
-    const combined=html.replace("</head>","<style>"+css.replace(/<\/style/gi,"")+"</style></head>").replace(/<script src="script.js"><\/script>/i,"<script>"+js.replace(/<\/script/gi,"")+"</script>");
-    setPreview(combined);setOutput("Projet web exécuté dans un aperçu isolé. Tu peux modifier le code et relancer.");
+    const files=currentFiles();
+    const htmlFile=files.find(file=>file.language==="html"&&file.name.toLowerCase()==="index.html")||files.find(file=>file.language==="html");
+    const html=(htmlFile?.code||samples.html)
+      .replace(/<link\\b[^>]*href=["'][^"']+\\.css(?:\\?[^"']*)?["'][^>]*>/gi,"")
+      .replace(/<script\\b[^>]*src=["'][^"']+\\.js(?:\\?[^"']*)?["'][^>]*><\\/script>/gi,"");
+    const cssFiles=files.filter(file=>file.language==="css");
+    const jsFiles=files.filter(file=>file.language==="js");
+    const cssText=cssFiles.length?cssFiles.map(file=>"/* "+(file.folderPath?file.folderPath+"/":"")+file.name+" */\\n"+file.code).join("\\n\\n"):(language==="css"?code:"");
+    const jsText=jsFiles.length?jsFiles.map(file=>"// "+(file.folderPath?file.folderPath+"/":"")+file.name+"\\n"+file.code).join("\\n\\n"):(language==="js"?code:"");
+    let combined=html;
+    if(cssText.trim()){
+      const styleTag="<style>\\n"+cssText.replace(/<\\/style/gi,"<\\\\/style")+"\\n</style>";
+      combined=combined.includes("</head>")?combined.replace("</head>",styleTag+"</head>"):"<head>"+styleTag+"</head>"+combined;
+    }
+    if(jsText.trim()){
+      const scriptTag="<script>\\n"+jsText.replace(/<\\/script/gi,"<\\\\/script")+"\\n</script>";
+      combined=combined.includes("</body>")?combined.replace("</body>",scriptTag+"</body>"):combined+scriptTag;
+    }
+    setPreview(combined);setOutput("Aperçu du projet multi-fichiers : "+files.length+" fichier(s) pris en compte. Les fichiers HTML, CSS et JavaScript sont assemblés dans un aperçu isolé.");
    } else if(language==="python"){
     const w=window as any;
     if(!w.loadPyodide){await new Promise<void>((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js";s.onload=()=>resolve();s.onerror=()=>reject(new Error("Chargement de Pyodide impossible. Vérifie ta connexion internet."));document.head.appendChild(s);});}

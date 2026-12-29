@@ -44,13 +44,15 @@ export default function VibeCodingPathPage() {
         if (Array.isArray(parsed.done)) setDone(parsed.done.filter((n: unknown) => Number.isInteger(n) && Number(n) >= 0 && Number(n) < modules.length));
         if (parsed.notes && typeof parsed.notes === "object") setNotes(parsed.notes);
         if (Number.isInteger(parsed.active)) setActive(Math.min(modules.length - 1, Math.max(0, parsed.active)));
+        const savedSite = localStorage.getItem("vibetech-vibe-student-site");
+        if (savedSite && savedSite.includes("<html")) setSiteCode(savedSite);
       }
     } catch {}
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) localStorage.setItem(storageKey, JSON.stringify({ active, done, notes }));
-  }, [active, done, notes, ready]);
+    if (ready) { localStorage.setItem(storageKey, JSON.stringify({ active, done, notes })); localStorage.setItem("vibetech-vibe-student-site", siteCode); }
+  }, [active, done, notes, ready, siteCode]);
   useEffect(() => {
     setChat([{role:"assistant",content:"Bonjour ! Je suis ton coach IA VibeTech. Lis la leçon, réalise l’exercice puis partage ton travail. Je vais t’aider à l’améliorer et vérifier le livrable avant de débloquer la suite."}]);
     setCanAdvance(false); setChatError(""); setSuggestedCode("");
@@ -75,7 +77,7 @@ export default function VibeCodingPathPage() {
       const completed=typeof data.reply==="string"&&data.reply.includes("[ETAPE_TERMINEE]");
       const reply=String(data.reply).replace("[ETAPE_TERMINEE]","").trim();
       const codeParts=reply.split("```");
-      if(codeParts.length>=3){const candidate=codeParts[1].replace(/^html\\s*/i,"").trim();if(candidate.toLowerCase().includes("<html"))setSuggestedCode(candidate);}
+      if(codeParts.length>=3){const candidate=codeParts[1].replace(/^html/i,"").trim();if(candidate.toLowerCase().includes("<html"))setSuggestedCode(candidate);}
       setChat(old=>[...old,{role:"assistant",content:reply.split("```").join("[bloc de code proposé dans l’atelier ci-dessous]")}]);setCanAdvance(completed);
     }catch(error:any){setChatError(error?.message||"Une erreur est survenue.");}finally{setSending(false);}
   }

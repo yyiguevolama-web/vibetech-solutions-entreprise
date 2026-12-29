@@ -140,102 +140,28 @@ export default function VibeCodingPathPage() {
       </section>
     </div>
     <style jsx>{`
-      .path{position:relative;isolation:isolate;min-height:100vh;background:linear-gradient(135deg,#f4f5f7,#e7e9ed 55%,#f8f9fa);color:#252a32;padding:0 3vw 28px;font-family:Inter,Arial,sans-serif}
-      header{height:66px;border-bottom:1px solid #d8dce2;display:flex;align-items:center;justify-content:space-between;gap:16px}.headerActions{display:flex;align-items:center;gap:14px}.viewSiteButton{border:1px solid #6b9ff477;background:linear-gradient(100deg,#7d8793,#aeb5bd);color:white;padding:9px 13px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer}
-      header a{color:#596574;text-decoration:none;font-size:12px}.brand{font-weight:900;letter-spacing:2px;font-size:12px;color:#252a32}.brand>span{color:#687382;font-size:19px;margin-right:7px}.brand small{display:block;margin:3px 0 0 28px;font-size:8px;letter-spacing:2px;color:#7b8490}.headerProgress{font-size:10px;color:#687382}
-      .workspace{max-width:1540px;height:calc(100vh - 104px);min-height:590px;margin:22px auto 0;display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:stretch}
-      .stepsPanel,.conversation{min-height:0;border:1px solid #dfe2e7;border-radius:18px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden;box-shadow:0 14px 38px rgba(31,41,55,.08),inset 0 1px 0 #fff}
-      .stepsPanel{padding:25px 17px;display:flex;flex-direction:column;position:relative;border-radius:20px}.stepsPanel:before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#a78bfa,#42e8d2,transparent);opacity:.9}.panelEyebrow{font-size:9px;letter-spacing:2px;color:#66717e;font-weight:900}.stepsPanel h1{font-size:25px;line-height:1.2;letter-spacing:-.8px;margin:11px 0 7px}.stepsIntro{font-size:11px;color:#707985;line-height:1.6;margin:0}.progressTrack{height:5px;background:#e1e4e8;border-radius:10px;overflow:hidden;margin-top:22px}.progressTrack span{display:block;height:100%;background:linear-gradient(90deg,#929aa5,#c4c9d0);border-radius:10px}.progressText{font-size:9px;color:#77818d;margin:7px 0 14px}
-      .stepsList{display:grid;gap:5px;overflow-y:auto;padding-right:3px}.stepsList button{display:grid;grid-template-columns:29px minmax(0,1fr);gap:2px 9px;align-items:center;text-align:left;padding:9px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#343b45;cursor:pointer}.stepsList button:disabled{opacity:.35;cursor:not-allowed}.stepsList button.selected{background:#e5e8ec;border-color:#aeb5bf}.stepNumber{grid-row:span 2;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#e9ebee;color:#626b77;font-size:9px}.completed .stepNumber{background:#dce8e1;color:#426653}.stepName{font-size:10px;font-weight:750;line-height:1.35}.stepState{font-size:8px;color:#77818d}
-      .conversation{display:flex;flex-direction:column;background:rgba(255,255,255,.92);border-radius:20px}.conversationHeader{padding:25px 32px;border-bottom:1px solid #e2e5e9;display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(90deg,#f0f1f3,transparent 70%)}.moduleIdentity>span{font-size:9px;letter-spacing:1.7px;color:#66717e;font-weight:900}.moduleIdentity h2{font-size:21px;margin:7px 0 4px}.moduleIdentity p{font-size:10px;color:#737d89;margin:0;line-height:1.5}.coachStatus{white-space:nowrap;border:1px solid #d4d9df;background:#f0f2f4;color:#596574;padding:8px 10px;border-radius:20px;font-size:8px;letter-spacing:.8px;font-weight:900}.coachStatus i{display:inline-block;width:6px;height:6px;background:#52e6cb;border-radius:50%;margin-right:6px;box-shadow:0 0 9px #52e6cb}
-      .conversationBody{display:flex;flex:1;min-height:0;flex-direction:column;padding:24px 32px 18px}.chatMessages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:10px 9px 20px}.welcome{max-width:590px;margin:auto;text-align:center;padding:34px 30px}.welcomeIcon{width:58px;height:58px;display:grid;place-items:center;border-radius:14px;background:#e6e8eb;color:#58616d;font-size:22px;margin:0 auto 14px}.welcome h3{font-size:25px;margin:0 0 10px}.welcome p{font-size:13px;line-height:1.9;color:#6e7884}.suggestion{display:inline-block;margin-top:10px;padding:10px 13px;border:1px solid #dfe2e6;background:#f4f5f6;border-radius:9px;color:#59616b;font-size:10px}
-      .bubble{max-width:min(820px,82%);padding:16px 19px;border-radius:13px;background:#f1f2f4;border:1px solid #e0e3e7;backdrop-filter:blur(10px);align-self:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.12)}.bubble.user{align-self:flex-end;background:#e5e8ec;border-color:#aeb5bf55}.bubble small{font-size:8px;letter-spacing:1px;color:#697481;font-weight:900}.bubble p{white-space:pre-wrap;font-size:13px;line-height:1.8;color:#303741;margin:6px 0 0}.typing{display:flex;gap:4px;margin-top:9px}.typing i{width:5px;height:5px;border-radius:50%;background:#d5b2ff;animation:pulse 1s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}
-      .chatForm{display:flex;align-items:end;gap:12px;padding:14px;border:1px solid #d8dce2;background:#f5f6f7;backdrop-filter:blur(14px);border-radius:14px;box-shadow:0 10px 35px rgba(0,0,0,.2)}.chatForm textarea{flex:1;min-width:0;max-height:170px;resize:vertical;border:0;outline:0;background:transparent;color:#252a32;font:12px/1.6 Arial,sans-serif;padding:7px}.chatForm textarea::placeholder{color:#7b8490}.chatForm button{width:46px;height:46px;flex:0 0 40px;border:0;border-radius:10px;background:linear-gradient(100deg,#7d8793,#aeb5bd);color:white;font-size:19px;cursor:pointer}.chatForm button:disabled{opacity:.45;cursor:not-allowed}.chatFooter{display:flex;justify-content:space-between;gap:10px;padding:8px 3px 0;color:#7b8490;font-size:8px}.chatError{color:#ffaaaa;font-size:10px;margin:8px}.nextHint{padding:11px 13px;border-radius:9px;background:#e5ece7;color:#456451;font-size:11px;margin:0 0 10px}.nextHint strong{margin-right:5px}
-      .siteOverlay{position:fixed;z-index:1000;inset:0;background:#020916eF;backdrop-filter:blur(12px);padding:3vh 3vw;display:grid;place-items:center}.siteWindow{width:min(1200px,100%);height:94vh;background:#f7f8f9;border:1px solid #d8dce2;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 100px #0009}.siteWindowBar{min-height:58px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eceef1;border-bottom:1px solid #d8dce2}.siteWindowBar strong{display:block;font-size:12px}.siteWindowBar span{display:block;font-size:9px;color:#707985;margin-top:3px}.siteWindowActions{display:flex;gap:8px}.siteWindowActions button{border:1px solid #ffffff24;border-radius:8px;padding:9px 12px;background:#4a2a62;color:#252a32;font-size:10px;cursor:pointer}.siteWindowActions .closeSite{width:34px;padding:0}.siteFrame{width:100%;flex:1;border:0;background:white}\n      @media(max-width:850px){.workspace{height:auto;min-height:calc(100vh - 90px);grid-template-columns:1fr;gap:12px;margin-top:12px}.stepsPanel{padding:15px}.stepsPanel h1{font-size:20px}.stepsList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}.conversation{min-height:520px}.conversationBody{min-height:400px}.stepsIntro{display:none}}
-      @media(max-width:850px){
-        .path{padding:0 16px 20px;min-height:100dvh}
-        header{height:auto;min-height:62px;padding:10px 2px;flex-wrap:wrap;row-gap:9px}
-        header a{font-size:12px}
-        .brand{display:block;font-size:11px}
-        .headerActions{margin-left:auto;gap:9px}
-        .headerProgress{font-size:10px}
-        .workspace{height:auto;min-height:0;display:flex;flex-direction:column;gap:12px;margin:14px auto 0}
-        .stepsPanel{padding:15px 16px;border-radius:16px}
-        .stepsPanel h1{font-size:19px;margin:7px 0 3px}
-        .stepsIntro{display:block;font-size:10px}
-        .progressTrack{margin-top:12px}
-        .progressText{margin:5px 0 9px}
-        .stepsList{display:flex;gap:7px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:2px 1px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-        .stepsList button{flex:0 0 176px;min-height:54px;padding:8px;scroll-snap-align:start;background:#f7f8f9;border-color:#e6e8eb}
-        .stepsList button.selected{background:#e9ecef;border-color:#9ca5af}
-        .stepName{font-size:10px}
-        .stepState{font-size:8px}
-        .conversation{min-height:0;height:calc(100dvh - 255px);max-height:900px;border-radius:16px}
-        .conversationHeader{padding:16px 18px}
-        .conversationBody{padding:12px 16px 14px;min-height:0}
-        .chatMessages{padding:8px 2px 16px;gap:12px}
-        .welcome{padding:24px 14px}
-        .welcome h3{font-size:21px}
-        .welcome p{font-size:12px;line-height:1.7}
-        .bubble{max-width:88%;padding:13px 15px}
-        .bubble p{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
-        .chatForm{gap:8px;padding:9px;border-radius:13px}
-        .chatForm textarea{font-size:16px;min-height:48px;padding:8px}
-        .chatForm button{width:44px;height:44px;flex-basis:44px}
-        .chatFooter{font-size:8px}
-        .siteOverlay{padding:0}
-        .siteWindow{width:100%;height:100dvh;border-radius:0}
-        .siteWindowBar{padding:10px 12px}
-      }
-      @media(max-width:520px){
-        .path{padding:0 9px calc(10px + env(safe-area-inset-bottom))}
-        header{min-height:56px;gap:6px}
-        header a{font-size:10px}
-        .brand{display:none}
-        .headerActions{gap:6px}
-        .viewSiteButton{padding:8px 9px;font-size:9px}
-        .headerProgress{font-size:9px;white-space:nowrap}
-        .workspace{margin-top:9px;gap:9px}
-        .stepsPanel{padding:11px 12px}
-        .panelEyebrow{font-size:8px}
-        .stepsPanel h1{font-size:17px}
-        .stepsIntro{font-size:9px}
-        .stepsList button{flex-basis:158px;min-height:50px;grid-template-columns:25px minmax(0,1fr);gap:2px 7px;padding:7px}
-        .stepNumber{width:24px;height:24px}
-        .stepName{font-size:9px}
-        .stepState{font-size:7px}
-        .conversation{height:calc(100dvh - 235px);min-height:390px}
-        .conversationHeader{padding:12px 13px;align-items:flex-start}
-        .moduleIdentity>span{font-size:8px}
-        .moduleIdentity h2{font-size:15px;margin:5px 0 3px}
-        .moduleIdentity p{font-size:9px;line-height:1.4}
-        .coachStatus{font-size:0;padding:8px;flex:0 0 auto}
-        .coachStatus i{margin:0;width:7px;height:7px}
-        .conversationBody{padding:8px 10px 10px}
-        .chatMessages{gap:10px}
-        .welcome{padding:20px 8px}
-        .welcomeIcon{width:45px;height:45px;margin-bottom:11px}
-        .welcome h3{font-size:18px}
-        .welcome p{font-size:11px}
-        .suggestion{font-size:9px;line-height:1.5}
-        .bubble{max-width:94%;padding:11px 12px;border-radius:12px}
-        .bubble small{font-size:7px}
-        .bubble p{font-size:12px;line-height:1.6}
-        .chatForm{gap:6px;padding:7px}
-        .chatForm textarea{font-size:16px;min-height:44px;max-height:120px;padding:7px}
-        .chatForm button{width:40px;height:40px;flex-basis:40px}
-        .chatFooter{padding-top:6px;font-size:7px}
-        .chatFooter span:last-child{display:none}
-        .nextHint{font-size:10px;padding:9px}
-        .siteWindowBar{min-height:54px}
-        .siteWindowActions button{padding:8px 9px;font-size:9px}
-      }
-      @media(max-height:650px) and (max-width:850px){
-        .conversation{height:calc(100dvh - 205px);min-height:330px}
-        .stepsPanel{padding-top:9px;padding-bottom:8px}
-        .stepsPanel h1{margin-top:4px}
-        .stepsList button{min-height:44px}
-      }
+
+      .path{min-height:100vh;background:#f6f7f9;color:#20242b;padding:0 28px 28px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      header{height:72px;max-width:1680px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5e7eb;gap:18px}
+      header a{font-size:12px;color:#68717d;text-decoration:none;font-weight:600}
+      .brand{font-size:13px;letter-spacing:1.8px;font-weight:900;color:#171a20}.brand>span{display:inline-grid;place-items:center;width:29px;height:29px;margin-right:8px;border-radius:9px;background:#171a20;color:#fff;font-size:16px}.brand small{display:block;margin:2px 0 0 39px;font-size:8px;letter-spacing:2px;color:#9299a3}
+      .headerActions{display:flex;align-items:center;gap:14px}.headerProgress{font-size:11px;color:#7b8490;font-weight:650}
+      .viewSiteButton{border:0;background:#171a20;color:#fff;padding:11px 16px;border-radius:9px;font-size:11px;font-weight:750;cursor:pointer;box-shadow:0 3px 8px #171a201c}
+      .workspace{max-width:1680px;height:calc(100vh - 106px);min-height:620px;margin:18px auto 0;display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px}
+      .stepsPanel,.conversation{min-height:0;background:#fff;border:1px solid #e5e7eb;border-radius:15px;overflow:hidden;box-shadow:0 8px 28px #1b24300a}
+      .stepsPanel{padding:22px 17px;display:flex;flex-direction:column}.panelEyebrow{font-size:9px;letter-spacing:1.7px;color:#8a929d;font-weight:850}.stepsPanel h1{font-size:21px;line-height:1.25;letter-spacing:-.6px;margin:10px 0 6px;color:#1c222b}.stepsIntro{font-size:11px;color:#858d98;line-height:1.6;margin:0}
+      .progressTrack{height:5px;background:#eef0f2;border-radius:8px;overflow:hidden;margin-top:20px}.progressTrack span{display:block;height:100%;background:#262c35;border-radius:8px}.progressText{font-size:9px;color:#8a929d;margin:8px 0 14px;font-weight:650}
+      .stepsList{display:grid;gap:4px;overflow-y:auto;padding-right:3px}.stepsList button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 9px;align-items:center;text-align:left;padding:9px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#343b45;cursor:pointer;transition:background .18s,border-color .18s}.stepsList button:not(:disabled):hover{background:#f7f8fa}.stepsList button:disabled{opacity:.42;cursor:not-allowed}.stepsList button.selected{background:#f1f3f5;border-color:#e1e4e8}.stepNumber{grid-row:span 2;width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#f0f2f4;color:#69727e;font-size:9px;font-weight:750}.completed .stepNumber{background:#e6f2ea;color:#36734b}.stepName{font-size:10px;font-weight:700;line-height:1.35}.stepState{font-size:8px;color:#929aa4}
+      .conversation{display:flex;flex-direction:column}.conversationHeader{min-height:82px;padding:17px 25px;border-bottom:1px solid #eceef1;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#fff}.moduleIdentity>span{font-size:9px;letter-spacing:1.4px;color:#929aa4;font-weight:850}.moduleIdentity h2{font-size:18px;letter-spacing:-.35px;margin:5px 0 3px;color:#20242b}.moduleIdentity p{font-size:10px;color:#858d98;margin:0;line-height:1.5}.coachStatus{white-space:nowrap;border:1px solid #e5e8eb;background:#fafbfc;color:#69727e;padding:8px 11px;border-radius:7px;font-size:8px;letter-spacing:.7px;font-weight:850}.coachStatus i{display:inline-block;width:6px;height:6px;background:#20a46b;border-radius:50%;margin-right:7px}
+      .conversationBody{display:flex;flex:1;min-height:0;flex-direction:column;padding:20px 25px 16px;background:linear-gradient(180deg,#fff 0%,#fcfcfd 100%)}.chatMessages{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:17px;padding:10px 8px 22px}
+      .welcome{max-width:620px;margin:auto;text-align:center;padding:35px 30px}.welcomeIcon{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:#1d232c;color:#fff;font-size:22px;margin:0 auto 16px;box-shadow:0 8px 22px #1d232c24}.welcome h3{font-size:25px;letter-spacing:-.8px;margin:0 0 10px;color:#20242b}.welcome p{font-size:13px;line-height:1.85;color:#77808b}.suggestion{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid #e6e8eb;background:#f8f9fa;border-radius:8px;color:#626c78;font-size:10px}
+      .bubble{max-width:min(850px,84%);padding:15px 18px;border-radius:12px;background:#f6f7f8;border:1px solid #eceef0;align-self:flex-start}.bubble.user{align-self:flex-end;background:#20252d;border-color:#20252d;border-bottom-right-radius:4px}.bubble small{font-size:8px;letter-spacing:1px;color:#89929d;font-weight:850}.bubble.user small{color:#b8c0ca}.bubble p{white-space:pre-wrap;font-size:13px;line-height:1.75;color:#343b45;margin:6px 0 0}.bubble.user p{color:#fff}.typing{display:flex;gap:4px;margin-top:9px}.typing i{width:5px;height:5px;border-radius:50%;background:#89929d;animation:pulse 1s infinite alternate}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes pulse{to{opacity:.25;transform:translateY(-3px)}}
+      .chatForm{display:flex;align-items:end;gap:10px;padding:10px 11px;border:1px solid #dfe3e7;background:#fff;border-radius:12px;box-shadow:0 5px 18px #20242b0a}.chatForm:focus-within{border-color:#9aa3ae;box-shadow:0 0 0 3px #aeb6c01c}.chatForm textarea{flex:1;min-width:0;max-height:170px;resize:vertical;border:0;outline:0;background:transparent;color:#20242b;font:13px/1.6 inherit;padding:8px}.chatForm textarea::placeholder{color:#a0a7b0}.chatForm button{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:9px;background:#20252d;color:white;font-size:18px;cursor:pointer}.chatForm button:disabled{opacity:.35;cursor:not-allowed}.chatFooter{display:flex;justify-content:space-between;gap:10px;padding:9px 3px 0;color:#9aa1aa;font-size:8px}.chatError{color:#c33b42;font-size:10px;margin:8px}.nextHint{padding:11px 13px;border-radius:8px;background:#edf6ef;color:#39704b;font-size:11px;margin:0 0 10px}.nextHint strong{margin-right:5px}
+      .siteOverlay{position:fixed;z-index:1000;inset:0;background:#11151be8;backdrop-filter:blur(10px);padding:3vh 3vw;display:grid;place-items:center}.siteWindow{width:min(1320px,100%);height:94vh;background:#f7f8f9;border:1px solid #d8dce2;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 100px #0006}.siteWindowBar{min-height:58px;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-bottom:1px solid #e5e7eb}.siteWindowBar strong{display:block;font-size:12px}.siteWindowBar span{display:block;font-size:9px;color:#858d98;margin-top:3px}.siteWindowActions{display:flex;gap:8px}.siteWindowActions button{border:1px solid #e1e4e8;border-radius:8px;padding:9px 12px;background:#20252d;color:#fff;font-size:10px;cursor:pointer}.siteWindowActions .closeSite{width:34px;padding:0}.siteFrame{width:100%;flex:1;border:0;background:white}
+      @media(max-width:850px){.path{padding:0 14px 18px}.workspace{height:auto;min-height:0;display:flex;flex-direction:column;gap:11px;margin-top:12px}.stepsPanel{padding:14px}.stepsPanel h1{font-size:19px}.stepsIntro{display:block}.stepsList{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 8px;scroll-snap-type:x mandatory}.stepsList button{flex:0 0 176px;min-height:52px;padding:8px;scroll-snap-align:start;background:#fafbfc;border-color:#eceef0}.conversation{height:calc(100dvh - 260px);min-height:420px}.conversationHeader{padding:15px 17px}.conversationBody{padding:12px 15px 13px}.chatMessages{padding:8px 2px 16px;gap:12px}.welcome{padding:24px 14px}.welcome h3{font-size:21px}.welcome p{font-size:12px;line-height:1.7}.bubble{max-width:90%;padding:13px 15px}.bubble p{font-size:13px;line-height:1.65;overflow-wrap:anywhere}.chatForm{gap:8px;padding:8px}.chatForm textarea{font-size:16px;min-height:48px;padding:8px}.chatForm button{width:42px;height:42px;flex-basis:42px}.siteOverlay{padding:0}.siteWindow{width:100%;height:100dvh;border-radius:0}}
+      @media(max-width:520px){.path{padding:0 8px calc(9px + env(safe-area-inset-bottom))}header{height:auto;min-height:56px;gap:7px;flex-wrap:wrap}.brand{display:none}header a{font-size:10px}.headerActions{margin-left:auto;gap:7px}.viewSiteButton{padding:8px 10px;font-size:9px}.headerProgress{font-size:9px;white-space:nowrap}.workspace{margin-top:9px;gap:9px}.stepsPanel{padding:11px}.panelEyebrow{font-size:8px}.stepsPanel h1{font-size:17px;margin:6px 0 3px}.stepsIntro{font-size:9px}.stepsList button{flex-basis:158px;min-height:48px;grid-template-columns:25px minmax(0,1fr);gap:2px 7px;padding:7px}.stepNumber{width:24px;height:24px}.stepName{font-size:9px}.stepState{font-size:7px}.conversation{height:calc(100dvh - 240px);min-height:380px}.conversationHeader{padding:11px 12px;align-items:flex-start}.moduleIdentity>span{font-size:8px}.moduleIdentity h2{font-size:15px;margin:5px 0 3px}.moduleIdentity p{font-size:9px}.coachStatus{font-size:0;padding:8px;flex:0 0 auto}.coachStatus i{margin:0;width:7px;height:7px}.conversationBody{padding:8px 9px 9px}.welcome{padding:18px 7px}.welcomeIcon{width:44px;height:44px;margin-bottom:11px}.welcome h3{font-size:18px}.welcome p{font-size:11px}.suggestion{font-size:9px;line-height:1.5}.bubble{max-width:95%;padding:10px 11px;border-radius:10px}.bubble small{font-size:7px}.bubble p{font-size:12px;line-height:1.6}.chatForm{gap:6px;padding:7px}.chatForm textarea{font-size:16px;min-height:44px;max-height:120px;padding:7px}.chatForm button{width:39px;height:39px;flex-basis:39px}.chatFooter{padding-top:6px;font-size:7px}.chatFooter span:last-child{display:none}.nextHint{font-size:10px;padding:9px}.siteWindowBar{min-height:54px}.siteWindowActions button{padding:8px 9px;font-size:9px}}
+      @media(max-height:650px) and (max-width:850px){.conversation{height:calc(100dvh - 205px);min-height:330px}.stepsPanel{padding-top:9px;padding-bottom:8px}.stepsPanel h1{margin-top:4px}.stepsList button{min-height:44px}}
+    
     `}</style>
   </main>;
 }

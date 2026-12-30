@@ -208,6 +208,7 @@ export default function VibeCodingLabPage() {
           .editorWrap,.preview{height:320px;min-height:260px}
           .method{margin-top:20px}
         }
+      `}
       </style>
     </main>
   );

@@ -18,7 +18,7 @@ export async function POST(request:NextRequest){
   if(!apiKey)return NextResponse.json({error:"L’assistant Claude est installé, mais la clé ANTHROPIC_API_KEY doit encore être ajoutée dans les variables d’environnement du serveur."},{status:503});
   const body=await request.json();
   if(!Array.isArray(body.messages)||body.messages.length===0)return NextResponse.json({error:"Écris une question pour commencer."},{status:400});
-  const messages=body.messages.slice(-12).filter((m:any)=>["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,4000)}));
+  const messages=body.messages.slice(-12).filter((m:any)=>["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,14000)}));
   if(!messages.length||messages[messages.length-1].role!=="user")return NextResponse.json({error:"Message invalide."},{status:400});
   const creditResponse=await fetch(supabaseUrl+"/rest/v1/rpc/academy_consume_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
   if(!creditResponse.ok)return NextResponse.json({error:"L’accès à l’IA est réservé aux membres d’un abonnement TEAM actif."},{status:402});

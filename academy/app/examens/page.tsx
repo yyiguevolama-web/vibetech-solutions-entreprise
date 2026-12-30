@@ -40,7 +40,7 @@ export default function ExamsPage(){
     <header className="exams-header">
       <Link href="/" className="back-link">← Retour à VibeTech Academy</Link>
       <span className="eyebrow">VIBETECH ACADEMY · CERTIFICATION</span>
-      <h1>Les examens finaux</h1>
+      <h1>Les examens ouverts</h1>
       <p>Évalue tes compétences avec des examens gratuits, conçus autour des cinq formations officielles.</p>
       <div className="exam-rules"><span>100 % gratuits</span><span>20 questions par examen</span><span>80 % pour réussir</span><span>Certificat gratuit</span></div>
     </header>
@@ -64,7 +64,7 @@ export default function ExamsPage(){
           :<button className="exam-button secondary" disabled>Questionnaire bientôt disponible</button>}
         </article>;
       })}
-      {rows.length===0&&<div className="exam-notice"><h2>Aucune formation publiée</h2><p>Les examens apparaîtront ici dès que les formations seront publiées.</p></div>}
+      {rows.length===0&&<div className="exam-notice"><h2>Aucune formation publiée</h2><p>Les examens apparaîtront ici lorsque le formateur aura publié et ouvert une session.</p></div>}
     </section>}
 
     <footer className="exams-footer">Aucun paiement n’est demandé pour passer un examen ou obtenir un certificat. L’abonnement payant concerne uniquement les fonctionnalités IA.</footer>

@@ -155,7 +155,9 @@ select
   c.category,
   c.published,
   count(distinct m.id) as modules,
-  count(l.id) as lecons
+  count(l.id) as lecons,
+  count(l.id) filter (where length(trim(coalesce(l.content,''))) > 500) as lecons_detaillees,
+  count(l.id) filter (where length(trim(coalesce(l.content,''))) <= 500) as lecons_a_verifier
 from public.academy_courses c
 left join public.academy_modules m on m.course_id = c.id
 left join public.academy_lessons l on l.module_id = m.id

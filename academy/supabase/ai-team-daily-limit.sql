@@ -137,6 +137,10 @@ grant execute on function public.academy_consume_ai_credit() to authenticated;
 drop function if exists public.academy_refund_ai_credit();
 drop function if exists public.academy_admin_activate_premium(uuid,integer,integer);
 
+-- Supprime les anciennes signatures avant de recréer la fonction.
+drop function if exists public.academy_refund_ai_credit(uuid);
+drop function if exists public.academy_refund_ai_credit();
+
 -- Le remboursement revient exactement au portefeuille qui a payé la requête.
 create or replace function public.academy_refund_ai_credit(p_team_id uuid)
 returns void language plpgsql security definer set search_path=public as $$

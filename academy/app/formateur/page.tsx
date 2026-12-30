@@ -4,12 +4,11 @@ import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {supabase} from "../../lib/supabase";
 type Course={id:string;title:string;published:boolean};
-type Person={id:string;email:string;full_name:string|null;role:string};
 type Overview={course_id:string;course_title:string;session_id:string|null;published:boolean|null;is_open:boolean|null;duration_minutes:number|null;attempt_id:string|null;candidate_id:string|null;candidate_name:string|null;candidate_email:string|null;status:string;started_at:string|null;last_seen_at:string|null;submitted_at:string|null;answers_count:number;alert_count:number};
 export default function TrainerDashboard(){
  const router=useRouter();
- const [role,setRole]=useState("");const [courses,setCourses]=useState<Course[]>([]);const [people,setPeople]=useState<Person[]>([]);
- const [rows,setRows]=useState<Overview[]>([]);const [results,setResults]=useState<any[]>([]);const [events,setEvents]=useState<any[]>([]);const [courseId,setCourseId]=useState("");const [trainerId,setTrainerId]=useState("");
+ const [role,setRole]=useState("");const [courses,setCourses]=useState<Course[]>([]);
+ const [rows,setRows]=useState<Overview[]>([]);const [results,setResults]=useState<any[]>([]);const [events,setEvents]=useState<any[]>([]);const [courseId,setCourseId]=useState("");const [trainerEmail,setTrainerEmail]=useState("");
  const [duration,setDuration]=useState("60");const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);const [message,setMessage]=useState("");const [error,setError]=useState("");
  const load=useCallback(async(silent=false)=>{
   if(!silent)setLoading(true);setError("");
@@ -20,12 +19,11 @@ export default function TrainerDashboard(){
   const [c,o,p,res,ev]=await Promise.all([
    supabase.from("academy_courses").select("id,title,published").order("title"),
    supabase.rpc("academy_trainer_exam_overview"),
-   profile.role==="admin"?supabase.from("profiles").select("id,email,full_name,role").order("email"):Promise.resolve({data:[],error:null} as any),
    supabase.rpc("academy_trainer_exam_results"),
    supabase.rpc("academy_trainer_exam_event_history")
   ]);
-  if(c.error||o.error||p.error||res.error||ev.error){setError((c.error||o.error||p.error||res.error||ev.error)?.message||"Erreur de chargement");if(!silent)setLoading(false);return;}
-  setCourses((c.data||[]) as Course[]);setRows((o.data||[]) as Overview[]);setPeople((p.data||[]) as Person[]);setResults(res.data||[]);setEvents(ev.data||[]);
+  if(c.error||o.error||res.error||ev.error){setError((c.error||o.error||res.error||ev.error)?.message||"Erreur de chargement");if(!silent)setLoading(false);return;}
+  setCourses((c.data||[]) as Course[]);setRows((o.data||[]) as Overview[]);setResults(res.data||[]);setEvents(ev.data||[]);
   setCourseId(v=>v||(c.data?.[0]?.id||""));if(!silent)setLoading(false);
  },[router]);
  useEffect(()=>{void load();const refresh=window.setInterval(()=>void load(true),15000);return()=>window.clearInterval(refresh);},[load]);
@@ -36,9 +34,16 @@ export default function TrainerDashboard(){
   setBusy(false);
  }
  async function assign(){
-  if(!trainerId||!courseId)return;setBusy(true);setError("");setMessage("");
-  const {error:e}=await supabase.rpc("academy_admin_assign_trainer",{p_trainer_id:trainerId,p_course_id:courseId,p_assign:true});
-  if(e)setError(e.message);else{setMessage("Formateur affecté à cette formation.");setTrainerId("");await load();}
+  const email=trainerEmail.trim().toLowerCase();
+  if(!email||!courseId)return;
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){setError("Saisis une adresse e-mail valide.");return;}
+  setBusy(true);setError("");setMessage("");
+  const {data:person,error:lookupError}=await supabase.from("profiles").select("id,role").ilike("email",email).maybeSingle();
+  if(lookupError){setError("Impossible de rechercher ce compte : "+lookupError.message);setBusy(false);return;}
+  if(!person){setError("Aucun compte ne correspond à cette adresse. Le formateur doit d’abord créer son compte VibeTech Academy avec cette adresse e-mail.");setBusy(false);return;}
+  if(person.role==="admin"){setError("Ce compte est déjà administrateur et ne peut pas être affecté comme formateur.");setBusy(false);return;}
+  const {error:e}=await supabase.rpc("academy_admin_assign_trainer",{p_trainer_id:person.id,p_course_id:courseId,p_assign:true});
+  if(e)setError(e.message);else{setMessage("Formateur affecté à cette formation. Son rôle Formateur lui donne accès uniquement aux formations qui lui sont attribuées.");setTrainerEmail("");await load();}
   setBusy(false);
  }
  const uniqueCourses=courses.filter(c=>rows.some(r=>r.course_id===c.id)||role==="admin");
@@ -51,7 +56,7 @@ export default function TrainerDashboard(){
  {!loading&&role&&<><section className="panel"><h2>Contrôle de publication et des sessions</h2><p className="muted">Un examen non publié reste invisible aux apprenants. Pour commencer une épreuve, il doit être publié et sa session ouverte.</p>
  <div className="grid"><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><label>Durée (minutes)<input type="number" min="5" max="240" value={duration} onChange={e=>setDuration(e.target.value)}/></label><div className="tag">{role==="admin"?"Administrateur":"Formateur"}</div></div>
  <div className="actions"><button className="btn" disabled={busy||!courseId||Number(duration)<5||Number(duration)>240} onClick={()=>void configure(true,false)}>Publier · session fermée</button><button className="btn" disabled={busy||!courseId||Number(duration)<5||Number(duration)>240} onClick={()=>void configure(true,true)}>Publier et ouvrir</button><button className="btn secondary" disabled={busy||!courseId} onClick={()=>void configure(true,false)}>Fermer la session</button><button className="btn danger" disabled={busy||!courseId} onClick={()=>void configure(false,false)}>Dépublier</button></div></section>
- {role==="admin"&&<section className="panel"><h2>Affecter un formateur</h2><p className="muted">Choisis un compte existant et une formation. L’affectation lui donnera accès à la gestion de cette formation, sans droits d’administration globaux.</p><div className="grid"><label>Compte<select value={trainerId} onChange={e=>setTrainerId(e.target.value)}><option value="">Sélectionner un compte</option>{people.filter(p=>p.role!=="admin").map(p=><option key={p.id} value={p.id}>{p.full_name||p.email} · {p.email} ({p.role})</option>)}</select></label><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><button className="btn" disabled={busy||!trainerId||!courseId} onClick={()=>void assign()}>Affecter le formateur</button></div></section>}
+ {role==="admin"&&<section className="panel"><h2>Affecter un formateur</h2><p className="muted">Saisis directement l’adresse e-mail du formateur et choisis une formation. Le compte doit déjà être créé sur VibeTech Academy. L’affectation lui donnera accès à cette formation, sans droits d’administration globaux.</p><div className="grid"><label>E-mail du formateur<input type="email" placeholder="formateur@exemple.com" value={trainerEmail} onChange={e=>setTrainerEmail(e.target.value)} /></label><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><button className="btn" disabled={busy||!trainerEmail.trim()||!courseId} onClick={()=>void assign()}>Affecter le formateur</button></div></section>}
  <section className="panel"><h2>Surveillance des candidats</h2><p className="muted">Actualisation automatique toutes les 15 secondes : connexions, progression, dernières activités et alertes.</p><div className="metrics"><div className="metric"><b>{rows.filter(r=>r.status==="in_progress").length}</b>En cours</div><div className="metric"><b>{rows.filter(r=>r.status==="completed").length}</b>Terminés</div><div className="metric"><b>{rows.reduce((n,r)=>n+Number(r.alert_count||0),0)}</b>Alertes enregistrées</div></div>
  <div className="tablewrap"><table><thead><tr><th>Formation / candidat</th><th>Statut</th><th>Début</th><th>Dernière activité</th><th>Progression</th><th>Alertes</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.attempt_id||r.course_id+"-"+i}><td><b>{r.course_title}</b><br/>{r.candidate_name||"Aucun candidat"}{r.candidate_email?<><br/><span className="muted">{r.candidate_email}</span></>:null}</td><td><span className={"status "+(r.status==="in_progress"?"active":r.status==="completed"?"completed":r.status==="expired"?"expired":"waiting")}>{r.status==="in_progress"?"En cours":r.status==="completed"?"Terminé":r.status==="expired"?"Temps écoulé":"En attente"}</span></td><td>{fmt(r.started_at)}</td><td>{fmt(r.last_seen_at)}</td><td>{r.answers_count||0}/20</td><td>{r.alert_count||0}</td></tr>)}</tbody></table></div>
  {rows.length===0&&<p className="muted">Aucune tentative enregistrée pour le moment.</p>}</section>

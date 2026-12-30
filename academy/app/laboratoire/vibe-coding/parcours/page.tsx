@@ -78,8 +78,8 @@ export default function VibeCodingPathPage() {
   }, [active]);
   async function importChatFile(file?: File) {
     if (!file) return;
-    const allowed = /\\.(txt|md|html|htm|css|js|jsx|ts|tsx|json|csv|py|sql|xml|yaml|yml)$/i.test(file.name);
-    if (!allowed) { setChatError("Format non pris en charge. Importe un fichier texte ou code (TXT, PDF et documents Word ne sont pas encore pris en charge)."); return; }
+    const allowed = /\.(txt|md|html|htm|css|js|jsx|ts|tsx|json|csv|py|sql|xml|yaml|yml)$/i.test(file.name);
+    if (!allowed) { setChatError("Format non pris en charge. Formats acceptés : TXT, MD, HTML, CSS, JavaScript, TypeScript, JSON, CSV, Python, SQL, XML et YAML. Les fichiers PDF et Word ne sont pas encore pris en charge."); return; }
     if (file.size > 100 * 1024) { setChatError("Le fichier est trop volumineux. Limite : 100 Ko par fichier."); return; }
     try { const text = await file.text(); setAttachment({name:file.name,text}); setChatError(""); }
     catch { setChatError("Impossible de lire ce fichier sur cet appareil."); }

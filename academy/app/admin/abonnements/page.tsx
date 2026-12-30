@@ -35,6 +35,7 @@ export default function TeamSubscriptionsPage(){
  const [selectedTeam,setSelectedTeam]=useState("");
  const [selectedMember,setSelectedMember]=useState("");
  const [search,setSearch]=useState("");
+ const [bulkEmails,setBulkEmails]=useState("");
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [message,setMessage]=useState("");
@@ -81,6 +82,30 @@ export default function TeamSubscriptionsPage(){
   else{setMessage("Membre ajouté au portefeuille TEAM.");setSelectedMember("");await load();}
   setBusy(false);
  }
+ async function addMultipleMembers(){
+  if(!selectedTeam||!bulkEmails.trim())return;
+  const emails=Array.from(new Set(bulkEmails.split(/[\\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean)));
+  const invalid=emails.filter(email=>!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
+  const matched=emails.map(email=>({email,person:people.find(person=>(person.email||"").toLowerCase()===email)}));
+  const unknown=matched.filter(item=>!item.person).map(item=>item.email);
+  const already=matched.filter(item=>item.person&&teamMembers.some(member=>member.user_id===item.person!.id)).map(item=>item.email);
+  const candidates=matched.filter(item=>item.person&&!teamMembers.some(member=>member.user_id===item.person!.id));
+  if(invalid.length){setError("Adresse(s) invalide(s) : "+invalid.join(", "));return;}
+  if(!candidates.length){setError(unknown.length?"Aucun compte existant trouvé pour ces adresses. Les apprenants doivent d’abord créer leur compte.":"Tous ces apprenants sont déjà membres de cette équipe.");return;}
+  setBusy(true);setError("");setMessage("");
+  let added=0;const failed:string[]=[];
+  for(const item of candidates){
+   const {error:rpcError}=await supabase.rpc("academy_admin_add_team_member",{p_team_id:selectedTeam,p_user_id:item.person!.id});
+   if(rpcError)failed.push(item.email+" ("+rpcError.message+")");else added++;
+  }
+  const details=[added+" apprenant(s) ajouté(s)."];
+  if(already.length)details.push(already.length+" déjà membre(s) ignoré(s).");
+  if(unknown.length)details.push("Compte(s) introuvable(s) : "+unknown.join(", ")+".");
+  if(failed.length)details.push("Échec(s) : "+failed.join("; "));
+  setMessage(details.join(" "));
+  if(added)setBulkEmails("");
+  await load();setBusy(false);
+ }
  async function removeMember(userId:string){
   if(!selectedTeam||!window.confirm("Retirer ce membre du portefeuille TEAM ?"))return;
   setBusy(true);setError("");setMessage("");
@@ -97,7 +122,7 @@ export default function TeamSubscriptionsPage(){
  const todayUsage=(userId:string)=>usage.find(u=>u.user_id===userId&&u.usage_date===today)?.used_seconds||0;
  const creditsUsed=(teamId:string,userId:string)=>ledger.filter(x=>x.team_id===teamId&&x.user_id===userId&&x.change_amount<0).reduce((sum,x)=>sum+Math.abs(x.change_amount),0);
  return <main className="page"><style jsx>{`
- .page{min-height:100vh;background:#f3f5f8;color:#172536;padding:28px clamp(16px,4vw,56px);font-family:Arial,sans-serif}.wrap{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:12px 16px;background:#18344f;color:white;font-weight:800;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.hero{margin:24px 0;background:linear-gradient(120deg,#10263c,#1d4962);color:white;border-radius:22px;padding:28px}.hero h1{font-size:clamp(28px,4vw,42px);margin:0 0 10px}.hero p{color:#d5e2eb;line-height:1.6;margin:0}.metrics{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.metric{background:white;border:1px solid #dce3e9;border-radius:15px;padding:16px 20px;min-width:160px}.metric strong{font-size:25px;display:block;color:#174b6b}.metric span{font-size:12px;color:#617181}.panel{background:white;border:1px solid #dce3e9;border-radius:18px;padding:22px;margin:16px 0}.panel h2{margin:0 0 8px;font-size:21px}.muted{color:#627284;font-size:13px;line-height:1.6}.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr  .7fr;gap:12px;margin-top:18px}label{display:block;font-size:13px;font-weight:700;color:#42566a}input,select{box-sizing:border-box;width:100%;margin-top:7px;padding:12px;border:1px solid #cbd5df;border-radius:10px;background:#fff;color:#152638;font:inherit}.activate{margin-top:16px;background:#b98527}.notice{padding:13px 15px;border-radius:12px;margin:12px 0;background:#e8f5ef;color:#17603f}.err{background:#fff0ed;color:#a43b2b}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #e7edf1;font-size:13px}th{color:#637487}td{color:#24384a}.status{font-weight:800;color:#18724e}.expired{color:#a23b36}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.smallbtn{border:1px solid #d6dee6;background:#fff;color:#35495d;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}.smallbtn.remove{color:#a23b36}.quota{display:inline-block;border-radius:99px;background:#edf4f8;color:#31546e;padding:5px 9px;font-size:11px;font-weight:800}@media(max-width:760px){.grid,.subgrid{grid-template-columns:1fr}.hero{padding:22px}.panel{padding:16px}.metrics{display:grid;grid-template-columns:1fr 1fr}.metric{min-width:0}}
+ .page{min-height:100vh;background:#f3f5f8;color:#172536;padding:28px clamp(16px,4vw,56px);font-family:Arial,sans-serif}.wrap{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:12px 16px;background:#18344f;color:white;font-weight:800;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.hero{margin:24px 0;background:linear-gradient(120deg,#10263c,#1d4962);color:white;border-radius:22px;padding:28px}.hero h1{font-size:clamp(28px,4vw,42px);margin:0 0 10px}.hero p{color:#d5e2eb;line-height:1.6;margin:0}.metrics{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.metric{background:white;border:1px solid #dce3e9;border-radius:15px;padding:16px 20px;min-width:160px}.metric strong{font-size:25px;display:block;color:#174b6b}.metric span{font-size:12px;color:#617181}.panel{background:white;border:1px solid #dce3e9;border-radius:18px;padding:22px;margin:16px 0}.panel h2{margin:0 0 8px;font-size:21px}.muted{color:#627284;font-size:13px;line-height:1.6}.bulkbox{box-sizing:border-box;width:100%;min-height:130px;margin-top:7px;padding:12px;border:1px solid #cbd5df;border-radius:10px;background:#fff;color:#152638;font:inherit;resize:vertical}.grid{display:grid;grid-template-columns:1.2fr 1fr 1fr  .7fr;gap:12px;margin-top:18px}label{display:block;font-size:13px;font-weight:700;color:#42566a}input,select{box-sizing:border-box;width:100%;margin-top:7px;padding:12px;border:1px solid #cbd5df;border-radius:10px;background:#fff;color:#152638;font:inherit}.activate{margin-top:16px;background:#b98527}.notice{padding:13px 15px;border-radius:12px;margin:12px 0;background:#e8f5ef;color:#17603f}.err{background:#fff0ed;color:#a43b2b}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #e7edf1;font-size:13px}th{color:#637487}td{color:#24384a}.status{font-weight:800;color:#18724e}.expired{color:#a23b36}.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.smallbtn{border:1px solid #d6dee6;background:#fff;color:#35495d;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}.smallbtn.remove{color:#a23b36}.quota{display:inline-block;border-radius:99px;background:#edf4f8;color:#31546e;padding:5px 9px;font-size:11px;font-weight:800}@media(max-width:760px){.grid,.subgrid{grid-template-columns:1fr}.hero{padding:22px}.panel{padding:16px}.metrics{display:grid;grid-template-columns:1fr 1fr}.metric{min-width:0}}
  `}</style>
  <div className="wrap">
   <div className="top"><button className="btn" onClick={()=>router.push("/")}>← Retour à VibeTech</button><button className="btn" onClick={()=>void load()}>Actualiser</button></div>
@@ -114,8 +139,9 @@ export default function TeamSubscriptionsPage(){
   </section>
   <section className="panel"><h2>Gérer les membres et leur consommation</h2><p className="muted">Sélectionne une équipe pour ajouter ou retirer des comptes et suivre leur utilisation quotidienne et leurs crédits consommés.</p>
    <div className="subgrid"><label>Portefeuille TEAM<select value={selectedTeam} onChange={e=>setSelectedTeam(e.target.value)}><option value="">Sélectionner une équipe</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name} — {fmt(t.credits_remaining)} crédits</option>)}</select></label>
-    <label>Adresse e-mail de l’apprenant<input type="email" value={search} onChange={e=>{const value=e.target.value.trim().toLowerCase();setSearch(e.target.value);const match=people.find(p=>(p.email||"").toLowerCase()===value&&!teamMembers.some(m=>m.user_id===p.id));setSelectedMember(match?.id||"");}} placeholder="apprenant@exemple.com" autoComplete="off"/></label>
+    <label>Ajouter un apprenant (un par un)<input type="email" value={search} onChange={e=>{const value=e.target.value.trim().toLowerCase();setSearch(e.target.value);const match=people.find(p=>(p.email||"").toLowerCase()===value&&!teamMembers.some(m=>m.user_id===p.id));setSelectedMember(match?.id||"");}} placeholder="apprenant@exemple.com" autoComplete="off"/></label>
    </div>{search.trim()&&!selectedMember&&<p className="muted">Aucun compte apprenant correspondant à cette adresse e-mail. L’apprenant doit d’abord créer son compte VibeTech Academy et apparaître dans les profils.</p>}<button className="btn activate" disabled={!selectedTeam||!selectedMember||busy} onClick={()=>void addMember()}>Ajouter ce membre</button>
+   <div style={{marginTop:22,borderTop:"1px solid #e7edf1",paddingTop:18}}><label>Ajouter plusieurs apprenants en une seule fois</label><p className="muted">Colle plusieurs adresses e-mail, séparées par des retours à la ligne, des virgules ou des points-virgules. Les doublons et les membres déjà présents seront ignorés.</p><textarea className="bulkbox" value={bulkEmails} onChange={e=>setBulkEmails(e.target.value)} placeholder={"apprenant1@exemple.com\\napprenant2@exemple.com\\napprenant3@exemple.com"} /><button className="btn activate" disabled={!selectedTeam||!bulkEmails.trim()||busy} onClick={()=>void addMultipleMembers()}>{busy?"Ajout en cours…":"Ajouter tous les apprenants"}</button></div>
    {team&&<p className="muted">Portefeuille : <b>{team.name}</b> · Solde : <b>{fmt(team.credits_remaining)} / {fmt(team.credits_granted)}</b> · Expiration : <b>{new Date(team.expires_at).toLocaleDateString("fr-FR")}</b> · <span className="quota">1 h / jour / membre</span></p>}
    {!loading&&selectedTeam&&teamMembers.length===0?<p className="muted">Aucun membre dans cette équipe.</p>:selectedTeam&&<div className="tablewrap"><table><thead><tr><th>Membre</th><th>Rôle</th><th>Temps utilisé aujourd’hui</th><th>Crédits consommés</th><th>Action</th></tr></thead><tbody>{teamMembers.map(m=>{const p=people.find(x=>x.id===m.user_id);return <tr key={m.user_id}><td>{p?.full_name||p?.email||m.user_id.slice(0,8)}<br/><span className="muted">{p?.email||""}</span></td><td>{m.member_role==="owner"?"Responsable":"Membre"}</td><td>{fmtTime(todayUsage(m.user_id))} / 60 min</td><td>{fmt(creditsUsed(selectedTeam,m.user_id))}</td><td>{m.member_role!=="owner"&&<button className="smallbtn remove" disabled={busy} onClick={()=>void removeMember(m.user_id)}>Retirer</button>}</td></tr>})}</tbody></table></div>}
   </section>

@@ -90,11 +90,11 @@ export default function VibeCodingPathPage() {
     try {
       const {data:{session}} = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error("Connecte-toi pour publier ton site.");
-      const response = await fetch("/api/vibe-sites", {method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({title:projectName || current.title,html:siteCode})});
+      const response = await fetch("/api/vibe-sites", {method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({title:current.title,html:siteCode})});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "La publication a échoué.");
       const url = window.location.origin + "/sites/" + data.slug;
-      setPublishedUrl(url); setNotice("Ton site est publié et accessible avec son lien public.");
+      setPublishedUrl(url);
       try { await navigator.clipboard.writeText(url); } catch {}
     } catch (error:any) { setChatError(error?.message || "Impossible de publier le site."); }
     finally { setPublishing(false); }

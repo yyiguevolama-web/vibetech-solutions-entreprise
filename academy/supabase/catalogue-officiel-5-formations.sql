@@ -20,7 +20,7 @@ begin
     select id into v_course_id
     from public.academy_courses
     where title = c->>'title'
-      and description like 'Formation officielle importée depuis les PDF VibeTech.%'
+      and description not like 'Formation officielle importée depuis les PDF VibeTech.%'
     order by created_at desc
     limit 1;
 
@@ -28,7 +28,7 @@ begin
       insert into public.academy_courses(title, description, category, level, published, created_by)
       values (
         c->>'title',
-        'Formation officielle importée depuis les PDF VibeTech. ' || (c->>'description'),
+        '' || (c->>'description'),
         c->>'category',
         c->>'level',
         true,
@@ -37,7 +37,7 @@ begin
       returning id into v_course_id;
     else
       update public.academy_courses
-      set description = 'Formation officielle importée depuis les PDF VibeTech. ' || (c->>'description'),
+      set description = '' || (c->>'description'),
           category = c->>'category',
           level = c->>'level',
           published = true

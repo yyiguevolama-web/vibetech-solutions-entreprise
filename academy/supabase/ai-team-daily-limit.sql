@@ -133,8 +133,12 @@ end $$;
 revoke all on function public.academy_consume_ai_credit() from public;
 grant execute on function public.academy_consume_ai_credit() to authenticated;
 
+-- Supprime l’ancienne fonction individuelle sans argument pour éviter tout accès résiduel.
+drop function if exists public.academy_refund_ai_credit();
+drop function if exists public.academy_admin_activate_premium(uuid,integer,integer);
+
 -- Le remboursement revient exactement au portefeuille qui a payé la requête.
-create or replace function public.academy_refund_ai_credit(p_team_id uuid default null)
+create or replace function public.academy_refund_ai_credit(p_team_id uuid)
 returns void language plpgsql security definer set search_path=public as $$
 declare v_team public.academy_ai_teams%rowtype;
 begin

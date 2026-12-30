@@ -8,12 +8,36 @@ export default function FinalExamPage(){
  const params=useParams(); const router=useRouter(); const courseId=String(params.courseId);
  const [exam,setExam]=useState<any>(null); const [answers,setAnswers]=useState<number[]>(Array(20).fill(-1));
  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [error,setError]=useState(""); const [result,setResult]=useState<any>(null); const [attemptId,setAttemptId]=useState(""); const [secondsLeft,setSecondsLeft]=useState<number|null>(null);
- useEffect(()=>{let active=true;(async()=>{const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/");return}
- const {data,error}=await supabase.rpc("academy_get_final_exam",{p_course_id:courseId});
- if(!active)return;if(error)setError(error.message);else setExam(data);setLoading(false)})();return()=>{active=false}},[courseId,router]);
- async function submit(){if(answers.some(a=>a<0)){setError("Réponds aux 20 questions avant de valider.");return}
- setBusy(true);setError("");const {data,error}=await supabase.rpc("academy_submit_final_exam",{p_course_id:courseId,p_answers:answers});
- if(error)setError(error.message);else if(data.passed){const proposal=await supabase.rpc("academy_submit_job_proposal",{p_course_id:courseId});setResult({...data,jobProposal:proposal.data||null,jobProposalError:proposal.error?.message||null});}else setResult(data);setBusy(false)},[answers,busy,result,courseId]);\n useEffect(()=>{if(!attemptId||result)return;const tick=()=>{setSecondsLeft(prev=>{if(prev===null)return prev;if(prev<=1){window.setTimeout(()=>void submit(true),0);return 0;}return prev-1;});};const timer=window.setInterval(tick,1000);const heartbeat=window.setInterval(()=>{void supabase.rpc("academy_exam_heartbeat",{p_attempt_id:attemptId,p_answers_count:answers.filter(a=>a>=0).length});},15000);const onVisibility=()=>{if(document.visibilityState==="hidden")void supabase.rpc("academy_exam_log_event",{p_attempt_id:attemptId,p_event_type:"tab_hidden",p_details:{visibility:document.visibilityState}});};const onBlur=()=>void supabase.rpc("academy_exam_log_event",{p_attempt_id:attemptId,p_event_type:"window_blur",p_details:{}});const onExit=()=>void supabase.rpc("academy_exam_log_event",{p_attempt_id:attemptId,p_event_type:"page_exit",p_details:{}});document.addEventListener("visibilitychange",onVisibility);window.addEventListener("blur",onBlur);window.addEventListener("pagehide",onExit);return()=>{window.clearInterval(timer);window.clearInterval(heartbeat);document.removeEventListener("visibilitychange",onVisibility);window.removeEventListener("blur",onBlur);window.removeEventListener("pagehide",onExit);};},[attemptId,result,answers,submit]);
+ useEffect(()=>{let active=true;(async()=>{
+  const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/");return;}
+  const {data:attempt,error:attemptError}=await supabase.rpc("academy_start_exam_attempt",{p_course_id:courseId});
+  if(!active)return;if(attemptError){setError(attemptError.message);setLoading(false);return;}
+  setAttemptId(attempt.attempt_id);
+  const {data,error}=await supabase.rpc("academy_get_final_exam",{p_course_id:courseId});
+  if(!active)return;if(error)setError(error.message);else{setExam(data);const endAt=new Date(attempt.started_at).getTime()+Number(attempt.duration_minutes)*60000;setSecondsLeft(Math.max(0,Math.ceil((endAt-Date.now())/1000)));}
+  setLoading(false);
+ })();return()=>{active=false};},[courseId,router]);
+ const submit=useCallback(async(auto=false)=>{
+  if(!auto&&answers.some(a=>a<0)){setError("Réponds aux 20 questions avant de valider.");return;}
+  if(busy||result)return;
+  setBusy(true);setError("");
+  const {data,error}=await supabase.rpc("academy_submit_final_exam",{p_course_id:courseId,p_answers:answers});
+  if(error)setError(error.message);
+  else if(data.passed){const proposal=await supabase.rpc("academy_submit_job_proposal",{p_course_id:courseId});setResult({...data,jobProposal:proposal.data||null,jobProposalError:proposal.error?.message||null});}
+  else setResult(data);
+  setBusy(false);
+ },[answers,busy,result,courseId]);
+ useEffect(()=>{
+  if(!attemptId||result)return;
+  const tick=()=>setSecondsLeft(prev=>{if(prev===null)return prev;if(prev<=1){window.setTimeout(()=>void submit(true),0);return 0;}return prev-1;});
+  const timer=window.setInterval(tick,1000);
+  const heartbeat=window.setInterval(()=>{void supabase.rpc("academy_exam_heartbeat",{p_attempt_id:attemptId,p_answers_count:answers.filter(a=>a>=0).length});},15000);
+  const onVisibility=()=>{if(document.visibilityState==="hidden")void supabase.rpc("academy_exam_log_event",{p_attempt_id:attemptId,p_event_type:"tab_hidden",p_details:{visibility:document.visibilityState}});};
+  const onBlur=()=>void supabase.rpc("academy_exam_log_event",{p_attempt_id:attemptId,p_event_type:"window_blur",p_details:{}});
+  const onExit=()=>void supabase.rpc("academy_exam_log_event",{p_attempt_id:attemptId,p_event_type:"page_exit",p_details:{}});
+  document.addEventListener("visibilitychange",onVisibility);window.addEventListener("blur",onBlur);window.addEventListener("pagehide",onExit);
+  return()=>{window.clearInterval(timer);window.clearInterval(heartbeat);document.removeEventListener("visibilitychange",onVisibility);window.removeEventListener("blur",onBlur);window.removeEventListener("pagehide",onExit);};
+ },[attemptId,result,answers,submit]);
  if(loading)return <main className="exam-shell"><p>Préparation de ton examen…</p></main>;
  return <main className="exam-shell"><header><Link href="/">← Retour à VibeTech Academy</Link><span>VIBETECH ACADEMY · ÉVALUATION FINALE</span></header>
  {error&&<div className="exam-alert">{error}</div>}

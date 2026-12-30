@@ -45,16 +45,16 @@ begin
     end if;
 
     -- Si le cours officiel existe déjà, ne pas recréer ses modules et conserver la progression.
-    if not exists (select 1 from public.academy_modules where academy_modules.v_course_id = v_course_id) then
+    if not exists (select 1 from public.academy_modules where academy_modules.course_id = v_course_id) then
       module_index := 0;
       for m in select value from jsonb_array_elements(c->'modules')
       loop
         module_index := module_index + 1;
-        insert into public.academy_modules(v_course_id, title, description, position)
+        insert into public.academy_modules(course_id, title, description, position)
         values (v_course_id, m->>'title', m->>'description', module_index)
         returning id into v_module_id;
 
-        insert into public.academy_lessons(v_module_id, title, content, video_url, position)
+        insert into public.academy_lessons(module_id, title, content, video_url, position)
         values (
           v_module_id,
           'Leçon et mise en pratique',
@@ -74,8 +74,8 @@ commit;
 
 -- Vérification : le catalogue public doit contenir exactement ces cinq formations.
 select title, category, level, published,
-       (select count(*) from public.academy_modules m where m.v_course_id = c.id) as modules,
-       (select count(*) from public.academy_lessons l join public.academy_modules m on m.id = l.v_module_id where m.v_course_id = c.id) as lecons
+       (select count(*) from public.academy_modules m where m.course_id = c.id) as modules,
+       (select count(*) from public.academy_lessons l join public.academy_modules m on m.id = l.module_id where m.course_id = c.id) as lecons
 from public.academy_courses c
 where published = true
 order by title;

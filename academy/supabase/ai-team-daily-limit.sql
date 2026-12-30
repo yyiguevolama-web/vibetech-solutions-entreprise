@@ -155,7 +155,7 @@ begin
    values(v_team.id,auth.uid(),1,'Remboursement après échec du service IA');
  end if;
 end $$;
-revoke all on function public.academy_refund_ai_credit() from public;
+-- L'ancienne signature sans argument a été supprimée ci-dessus.
 revoke all on function public.academy_refund_ai_credit(uuid) from public;
 grant execute on function public.academy_refund_ai_credit(uuid) to authenticated;
 

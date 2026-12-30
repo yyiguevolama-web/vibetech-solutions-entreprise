@@ -20,7 +20,6 @@ begin
     select id into v_course_id
     from public.academy_courses
     where title = c->>'title'
-      and description not like 'Formation officielle importée depuis les PDF VibeTech.%'
     order by created_at desc
     limit 1;
 

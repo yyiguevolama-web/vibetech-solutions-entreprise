@@ -8,6 +8,17 @@ type Team={id:string;name:string;owner_id:string;credits_granted:number;credits_
 type Member={team_id:string;user_id:string;member_role:string;joined_at:string};
 type Usage={user_id:string;usage_date:string;used_seconds:number};
 type Ledger={team_id:string;user_id:string;change_amount:number;reason:string;created_at:string};
+async function fetchAllRows<T>(makeQuery:(from:number,to:number)=>any):Promise<T[]>{
+ const rows:T[]=[];const pageSize=1000;let from=0;
+ while(true){
+  const {data,error}=await makeQuery(from,from+pageSize-1);
+  if(error)throw error;
+  const page=(data||[]) as T[];rows.push(...page);
+  if(page.length<pageSize)break;
+  from+=pageSize;
+ }
+ return rows;
+}
 const fmt=(n:number)=>Number(n||0).toLocaleString("fr-FR");
 const fmtTime=(seconds:number)=>Math.floor(seconds/60)+" min "+(seconds%60)+" s";
 export default function TeamSubscriptionsPage(){
@@ -34,17 +45,21 @@ export default function TeamSubscriptionsPage(){
   if(!sessionData.session?.user){router.replace("/");return;}
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",sessionData.session.user.id).single();
   if(profile?.role!=="admin"){setError("Accès réservé à l’administration.");setLoading(false);return;}
-  const [p,t,m,u,l]=await Promise.all([
-   supabase.from("profiles").select("id,email,full_name").order("email").limit(1000),
-   supabase.from("academy_ai_teams").select("id,name,owner_id,credits_granted,credits_remaining,status,expires_at,created_at").order("created_at",{ascending:false}).limit(300),
-   supabase.from("academy_ai_team_members").select("team_id,user_id,member_role,joined_at").limit(2000),
-   supabase.from("academy_ai_team_daily_usage").select("user_id,usage_date,used_seconds").eq("usage_date",new Date().toISOString().slice(0,10)).limit(2000),
-   supabase.from("academy_ai_team_ledger").select("team_id,user_id,change_amount,reason,created_at").order("created_at",{ascending:false}).limit(2000)
-  ]);
-  const failure=p.error||t.error||m.error||u.error||l.error;
-  if(failure){setError("Impossible de charger les données TEAM : "+failure.message);setLoading(false);return;}
-  setPeople((p.data||[]) as Person[]);setTeams((t.data||[]) as Team[]);setMembers((m.data||[]) as Member[]);setUsage((u.data||[]) as Usage[]);setLedger((l.data||[]) as Ledger[]);
-  setSelectedTeam(current=>current||(t.data?.[0]?.id||""));
+  try{
+   const [allPeople,allMembers,t,u,l]=await Promise.all([
+    fetchAllRows<Person>((from,to)=>supabase.from("profiles").select("id,email,full_name").order("email").range(from,to)),
+    fetchAllRows<Member>((from,to)=>supabase.from("academy_ai_team_members").select("team_id,user_id,member_role,joined_at").range(from,to)),
+    supabase.from("academy_ai_teams").select("id,name,owner_id,credits_granted,credits_remaining,status,expires_at,created_at").order("created_at",{ascending:false}).limit(300),
+    supabase.from("academy_ai_team_daily_usage").select("user_id,usage_date,used_seconds").eq("usage_date",new Date().toISOString().slice(0,10)).limit(2000),
+    supabase.from("academy_ai_team_ledger").select("team_id,user_id,change_amount,reason,created_at").order("created_at",{ascending:false}).limit(2000)
+   ]);
+   const failure=t.error||u.error||l.error;
+   if(failure)throw failure;
+   setPeople(allPeople);setTeams((t.data||[]) as Team[]);setMembers(allMembers);setUsage((u.data||[]) as Usage[]);setLedger((l.data||[]) as Ledger[]);
+   setSelectedTeam(current=>current||(t.data?.[0]?.id||""));
+  }catch(failure:any){
+   setError("Impossible de charger les données TEAM : "+(failure?.message||"erreur inconnue"));setLoading(false);return;
+  }
   setLoading(false);
  },[router]);
  useEffect(()=>{void load();},[load]);

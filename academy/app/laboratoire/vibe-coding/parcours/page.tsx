@@ -140,6 +140,21 @@ export default function VibeCodingPathPage() {
         </div>
       </section>
     </div>
+    {showSite && <div className="siteOverlay" onClick={() => setShowSite(false)}>
+      <section className="siteWindow" role="dialog" aria-modal="true" aria-label="Aperçu de mon site" onClick={event => event.stopPropagation()}>
+        <div className="siteWindowBar">
+          <div><strong>Mon site · Aperçu en direct</strong><span>Visualisation de la dernière version générée par ton coach IA</span></div>
+          <div className="siteWindowActions">
+            <button type="button" onClick={() => setSiteView("preview")}>Voir le site</button>
+            <button type="button" onClick={() => setSiteView("code")}>Voir le code</button>
+            <button type="button" className="closeSite" aria-label="Fermer l’aperçu" onClick={() => setShowSite(false)}>✕</button>
+          </div>
+        </div>
+        {siteView === "preview"
+          ? <iframe title="Aperçu de mon site" className="siteFrame" sandbox="allow-scripts allow-forms allow-modals" srcDoc={siteCode} />
+          : <pre style={{flex:1,overflow:"auto",margin:0,padding:20,background:"#111827",color:"#e5e7eb",fontSize:12,lineHeight:1.6,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{siteCode}</pre>}
+      </section>
+    </div>}
     <style jsx>{`
 
       .path{min-height:100vh;background:#f6f7f9;color:#20242b;padding:0 28px 28px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}

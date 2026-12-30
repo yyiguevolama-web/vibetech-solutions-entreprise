@@ -2,6 +2,28 @@
 -- Chaque questionnaire contient 20 questions ; réussite à 80 %. Aucune table de paiement n'est utilisée.
 begin;
 
+do $check$
+declare missing_courses text;
+begin
+  select string_agg(required.title, ', ' order by required.title)
+  into missing_courses
+  from (values
+    ('Développement Full Stack'),
+    ('Cybersécurité défensive'),
+    ('Design d’interfaces'),
+    ('Gestion de projet agile'),
+    ('Marketing digital et acquisition')
+  ) as required(title)
+  where not exists (
+    select 1 from public.academy_courses c
+    where c.title=required.title and c.published=true
+  );
+  if missing_courses is not null then
+    raise exception 'Publie d’abord les cinq formations officielles dans le catalogue : %', missing_courses;
+  end if;
+end;
+$check$;
+
 with exam_seed(course_title, quiz_title, questions, passing_score) as (
   values
   ('Développement Full Stack', 'Examen final — Développement Full Stack', $questions$[{"question":"Quel rôle joue React dans une application web ?","options":["Créer l’interface utilisateur","Gérer le serveur HTTP uniquement","Stocker les mots de passe","Remplacer la base SQL"],"correct_index":0},{"question":"À quoi servent les props dans React ?","options":["À transmettre des données à un composant","À créer une table SQL","À démarrer Node.js","À chiffrer les requêtes"],"correct_index":0},{"question":"Quel hook React conserve un état local ?","options":["useEffect","useState","useMemo","useRef"],"correct_index":1},{"question":"À quoi sert Next.js App Router ?","options":["À organiser les routes et les composants de l’application","À remplacer JavaScript","À administrer le serveur SQL","À créer des images"],"correct_index":0},{"question":"Quel environnement exécute JavaScript côté serveur ?","options":["Figma","Node.js","CSS","HTML"],"correct_index":1},{"question":"Quel code HTTP indique une création réussie ?","options":["200","201","401","404"],"correct_index":1},{"question":"Quel code HTTP indique une requête invalide ?","options":["201","301","400","500"],"correct_index":2},{"question":"Quel verbe HTTP est généralement utilisé pour lire une ressource ?","options":["GET","POST","DELETE","PATCH"],"correct_index":0},{"question":"Quel est le rôle principal d’une API REST ?","options":["Permettre l’échange de données entre applications","Dessiner une interface","Compiler du CSS","Remplacer l’authentification"],"correct_index":0},{"question":"À quoi sert une clé primaire SQL ?","options":["Identifier chaque ligne de manière unique","Trier automatiquement les images","Chiffrer les fichiers","Créer une page web"],"correct_index":0},{"question":"Quelle clause SQL filtre les lignes ?","options":["ORDER BY","WHERE","GROUP BY","CREATE"],"correct_index":1},{"question":"Quel type de donnée convient à un identifiant UUID ?","options":["Identifiant unique","Texte long de présentation","Image compressée","Mot de passe en clair"],"correct_index":0},{"question":"Pourquoi activer RLS dans Supabase ?","options":["Limiter l’accès aux lignes selon des règles","Accélérer le CSS","Créer des composants React","Publier automatiquement le site"],"correct_index":0},{"question":"Où doit être conservée une clé secrète serveur ?","options":["Dans le code JavaScript public","Dans une variable d’environnement serveur","Dans le HTML affiché","Dans le dépôt public"],"correct_index":1},{"question":"Pourquoi valider les données côté serveur ?","options":["Le navigateur peut être contourné","Le CSS ne fonctionne pas","Pour supprimer la base","Pour éviter les tests"],"correct_index":0},{"question":"Quel outil permet de versionner le code ?","options":["Git","Figma","Postman","Excel"],"correct_index":0},{"question":"Quel test vérifie une petite fonction isolément ?","options":["Test unitaire","Test de charge uniquement","Test d’acceptation uniquement","Test visuel"],"correct_index":0},{"question":"Que signifie déployer une application ?","options":["La rendre disponible dans un environnement cible","Supprimer le dépôt Git","Convertir le code en image","Créer un mot de passe"],"correct_index":0},{"question":"Où rechercher la cause d’une erreur HTTP 500 en production ?","options":["Dans les journaux serveur","Dans la couleur du bouton","Dans le nom du fichier logo","Dans l’historique du navigateur uniquement"],"correct_index":0},{"question":"Quel est le meilleur contrôle avant une mise en production ?","options":["Tester les parcours, la sécurité et les variables d’environnement","Publier sans vérifier","Exposer les clés API","Désactiver toutes les sauvegardes"],"correct_index":0}]$questions$::jsonb, 80),

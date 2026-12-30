@@ -21,7 +21,7 @@ begin
    raise exception 'Inscris-toi à cette formation avant de commencer son examen.';
  end if;
 
- select attempt,s.duration_minutes into a,v_duration
+ select attempt.* into a
  from public.academy_exam_attempts attempt
  join public.academy_exam_sessions s on s.id=attempt.session_id
  where attempt.course_id=p_course_id
@@ -32,6 +32,9 @@ begin
  for update of attempt;
 
  if found then
+   select duration_minutes into v_duration
+   from public.academy_exam_sessions
+   where id=a.session_id;
    return jsonb_build_object(
      'attempt_id',a.id,
      'started_at',a.started_at,

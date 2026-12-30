@@ -171,7 +171,45 @@ export default function VibeCodingLabPage() {
         .method{margin-top:40px;padding:24px}.method h2{margin-bottom:20px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.steps article{padding:17px;border-radius:11px;background:#142943;border:1px solid #ffffff16}.steps article>b{display:block;color:#7daaff;font-size:10px;margin-bottom:12px}.steps article strong{font-size:13px}.steps article p{font-size:10px;line-height:1.7;color:#9fb2ca}.guideToggle{margin-top:18px;background:#1c3960;color:#cfe0ff;border:1px solid #ffffff20;border-radius:8px;padding:10px 13px;font-size:10px;cursor:pointer}.checklist{margin-top:12px;padding:12px 16px;background:#0a192c;border-radius:10px;color:#b9cbe3;font-size:11px}.checklist p{margin:8px 0}.vibeLab footer{max-width:1300px;margin:25px auto 0;padding-top:17px;border-top:1px solid #ffffff1a;display:flex;justify-content:space-between;gap:15px;color:#8096b5;font-size:9px}.vibeLab footer a{color:#9bbcff;text-decoration:none}
         @media(max-width:950px){.hero{grid-template-columns:1fr 340px}.grid{grid-template-columns:290px minmax(0,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
         @media(max-width:720px){.vibeLab{padding:0 13px 25px}.topbar{height:60px}.topbar .back{font-size:9px}.brand{font-size:9px}.brand span{width:29px;height:29px}.save{padding:8px;font-size:9px}.hero{grid-template-columns:1fr;margin:30px auto 36px;gap:20px}.hero h1{font-size:49px}.heroText>p{font-size:12px}.heroVisual{height:240px}.sectionHead{align-items:start;flex-direction:column}.sectionHead h2,.method h2{font-size:23px}.grid{grid-template-columns:1fr}.editorHead{align-items:flex-start;flex-direction:column}.tabs{margin-bottom:10px}.editorWrap,.preview{height:390px}.steps{grid-template-columns:1fr}.method{padding:17px}.vibeLab footer{flex-direction:column}}
-      `}</style>
+      `}
+        /* Mise en page compacte : retrouver un laboratoire moins encombrant */
+        .hero{max-width:1120px;margin:24px auto 30px;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+        .hero h1{font-size:clamp(38px,4.8vw,60px);margin:12px 0}
+        .heroText>p{font-size:12px;line-height:1.65}
+        .heroBadges{margin-top:16px}
+        .heroVisual{height:235px}
+        .visualCore{width:145px;height:145px}
+        .visualCore strong{font-size:29px}
+        .courseLaunch{max-width:1120px;margin:-8px auto 28px;padding:17px 20px}
+        .courseLaunch h2{font-size:17px}
+        .workspace,.method,.vibeLab footer{max-width:1120px}
+        .sectionHead{margin-bottom:13px}
+        .sectionHead h2,.method h2{font-size:24px}
+        .grid{grid-template-columns:290px minmax(0,1fr);gap:13px}
+        .brief{padding:15px}
+        .brief label{margin:10px 0}
+        .examples{margin-top:13px;padding-top:11px}
+        .promptPanel{padding:14px}
+        .promptBox{min-height:105px}
+        .editorWrap,.preview{height:340px;min-height:280px}
+        .editorHead{padding:12px 14px 0}
+        .method{margin-top:25px;padding:18px}
+        .steps article{padding:13px}
+        .vibeLab footer{margin-top:18px}
+        @media(max-width:950px){
+          .hero{grid-template-columns:minmax(0,1fr) 290px}
+          .grid{grid-template-columns:260px minmax(0,1fr)}
+        }
+        @media(max-width:720px){
+          .hero{grid-template-columns:1fr;margin:20px auto 24px;gap:14px}
+          .hero h1{font-size:40px}
+          .heroVisual{height:200px}
+          .courseLaunch{margin:0 auto 22px;padding:15px}
+          .grid{grid-template-columns:1fr}
+          .editorWrap,.preview{height:320px;min-height:260px}
+          .method{margin-top:20px}
+        }
+      </style>
     </main>
   );
 }

@@ -179,6 +179,128 @@ export default function VibeCodingPathPage() {
       @media(max-width:520px){.path{padding:0 8px calc(9px + env(safe-area-inset-bottom))}header{height:auto;min-height:56px;gap:7px;flex-wrap:wrap}.brand{display:none}header a{font-size:10px}.headerActions{margin-left:auto;gap:7px}.viewSiteButton{padding:8px 10px;font-size:9px}.headerProgress{font-size:9px;white-space:nowrap}.workspace{margin-top:9px;gap:9px}.stepsPanel{padding:11px}.panelEyebrow{font-size:8px}.stepsPanel h1{font-size:17px;margin:6px 0 3px}.stepsIntro{font-size:9px}.stepsList button{flex-basis:158px;min-height:48px;grid-template-columns:25px minmax(0,1fr);gap:2px 7px;padding:7px}.stepNumber{width:24px;height:24px}.stepName{font-size:9px}.stepState{font-size:7px}.conversation{height:calc(100dvh - 240px);min-height:380px}.conversationHeader{padding:11px 12px;align-items:flex-start}.moduleIdentity>span{font-size:8px}.moduleIdentity h2{font-size:15px;margin:5px 0 3px}.moduleIdentity p{font-size:9px}.coachStatus{font-size:0;padding:8px;flex:0 0 auto}.coachStatus i{margin:0;width:7px;height:7px}.conversationBody{padding:8px 9px 9px}.welcome{padding:18px 7px}.welcomeIcon{width:44px;height:44px;margin-bottom:11px}.welcome h3{font-size:18px}.welcome p{font-size:11px}.suggestion{font-size:9px;line-height:1.5}.bubble{max-width:95%;padding:10px 11px;border-radius:10px}.bubble small{font-size:7px}.bubble p{font-size:12px;line-height:1.6}.chatForm{gap:6px;padding:7px}.chatForm textarea{font-size:16px;min-height:44px;max-height:120px;padding:7px}.chatForm button{width:39px;height:39px;flex-basis:39px}.chatFooter{padding-top:6px;font-size:7px}.chatFooter span:last-child{display:none}.nextHint{font-size:10px;padding:9px}.siteWindowBar{min-height:54px}.siteWindowActions button{padding:8px 9px;font-size:9px}}
       @media(max-height:650px) and (max-width:850px){.conversation{height:calc(100dvh - 205px);min-height:330px}.stepsPanel{padding-top:9px;padding-bottom:8px}.stepsPanel h1{margin-top:4px}.stepsList button{min-height:44px}}
     
+
+      /* Mobile-first refinements: readable, touch-friendly and keyboard-safe */
+      @media(max-width:850px){
+        .path{padding:0 12px calc(14px + env(safe-area-inset-bottom));}
+        header{height:auto;min-height:62px;padding:9px 0;gap:10px;align-items:center;}
+        header a{font-size:12px;line-height:1.35;max-width:42%;}
+        .brand{font-size:11px;letter-spacing:1px;white-space:nowrap;}
+        .brand>span{width:27px;height:27px;margin-right:5px;}
+        .brand small{font-size:7px;letter-spacing:1.4px;margin-left:32px;}
+        .headerActions{gap:9px;min-width:0;}
+        .viewSiteButton{padding:10px 12px;font-size:11px;min-height:40px;white-space:nowrap;}
+        .headerProgress{font-size:10px;white-space:nowrap;}
+        .workspace{margin:12px auto 0;height:auto;min-height:0;display:flex;flex-direction:column;gap:12px;}
+        .stepsPanel{padding:14px 14px 12px;border-radius:13px;gap:0;}
+        .panelEyebrow{font-size:9px;letter-spacing:1.5px;}
+        .stepsPanel h1{font-size:19px;line-height:1.25;margin:7px 0 4px;}
+        .stepsIntro{font-size:11px;line-height:1.45;margin:0 0 10px;}
+        .progressTrack{height:6px;}
+        .progressText{font-size:10px;margin:5px 0 9px;}
+        .stepsList{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:3px 1px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch;}
+        .stepsList button{flex:0 0 176px;min-height:58px;padding:9px 10px;scroll-snap-align:start;grid-template-columns:29px minmax(0,1fr);gap:3px 8px;border-radius:10px;}
+        .stepNumber{width:28px;height:28px;font-size:10px;grid-row:1 / span 2;}
+        .stepName{font-size:11px;line-height:1.25;align-self:end;}
+        .stepState{font-size:9px;line-height:1.2;align-self:start;}
+        .conversation{height:min(66dvh,680px);min-height:440px;display:flex;flex-direction:column;border-radius:14px;}
+        .conversationHeader{padding:14px 15px;gap:10px;align-items:center;}
+        .moduleIdentity{min-width:0;}
+        .moduleIdentity>span{font-size:9px;letter-spacing:1.1px;}
+        .moduleIdentity h2{font-size:18px;line-height:1.25;margin:5px 0 4px;}
+        .moduleIdentity p{font-size:11px;line-height:1.4;margin:0;}
+        .coachStatus{font-size:9px;padding:8px 9px;white-space:nowrap;flex:0 0 auto;}
+        .conversationBody{flex:1;min-height:0;padding:10px 12px 9px;display:flex;flex-direction:column;}
+        .chatMessages{flex:1;min-height:0;overflow-y:auto;padding:5px 2px 13px;gap:11px;-webkit-overflow-scrolling:touch;}
+        .welcome{padding:22px 12px;}
+        .welcomeIcon{width:48px;height:48px;margin-bottom:12px;}
+        .welcome h3{font-size:20px;line-height:1.3;}
+        .welcome p{font-size:13px;line-height:1.65;}
+        .suggestion{font-size:11px;line-height:1.55;}
+        .bubble{max-width:94%;padding:12px 13px;border-radius:12px;}
+        .bubble small,.bubbleTop small{font-size:9px;}
+        .bubble p{font-size:13px;line-height:1.65;overflow-wrap:anywhere;}
+        .chatForm{flex:0 0 auto;gap:8px;padding:9px;border-radius:12px;align-items:flex-end;}
+        .chatForm textarea{font-size:16px;line-height:1.45;min-height:48px;max-height:132px;padding:10px 9px;}
+        .chatForm button{width:46px;height:46px;flex-basis:46px;border-radius:11px;font-size:17px;}
+        .chatFooter{padding:7px 3px 0;font-size:9px;line-height:1.3;}
+        .nextHint{font-size:11px;line-height:1.5;padding:10px 12px;}
+        .siteOverlay{padding:0;place-items:stretch;}
+        .siteWindow{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;}
+        .siteWindowBar{min-height:62px;padding:9px 11px;gap:8px;}
+        .siteWindowBar strong{font-size:12px;}
+        .siteWindowBar span{font-size:9px;line-height:1.35;}
+        .siteWindowActions{gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+        .siteWindowActions button{min-height:38px;padding:8px 10px;font-size:10px;}
+        .siteWindowActions .closeSite{width:38px;}
+      }
+      @media(max-width:520px){
+        .path{padding:0 9px calc(12px + env(safe-area-inset-bottom));}
+        header{min-height:58px;gap:7px;flex-wrap:nowrap;}
+        header a{font-size:10px;max-width:31%;line-height:1.3;}
+        .brand{display:none;}
+        .headerActions{margin-left:auto;gap:7px;}
+        .viewSiteButton{padding:9px 10px;font-size:10px;min-height:38px;}
+        .headerProgress{font-size:9px;}
+        .workspace{margin-top:9px;gap:9px;}
+        .stepsPanel{padding:11px 10px 9px;}
+        .stepsPanel h1{font-size:17px;margin:5px 0 3px;}
+        .stepsIntro{font-size:10px;margin-bottom:8px;}
+        .progressText{font-size:9px;margin:4px 0 7px;}
+        .stepsList{gap:7px;padding-bottom:7px;}
+        .stepsList button{flex-basis:158px;min-height:54px;padding:8px;grid-template-columns:27px minmax(0,1fr);gap:3px 7px;}
+        .stepNumber{width:26px;height:26px;font-size:9px;}
+        .stepName{font-size:10px;}
+        .stepState{font-size:8px;}
+        .conversation{height:clamp(390px,calc(100dvh - 225px),650px);min-height:390px;}
+        .conversationHeader{padding:11px 10px;gap:7px;}
+        .moduleIdentity>span{font-size:8px;}
+        .moduleIdentity h2{font-size:15px;margin:4px 0 3px;}
+        .moduleIdentity p{font-size:10px;line-height:1.35;}
+        .coachStatus{font-size:0;padding:9px;min-width:30px;}
+        .coachStatus i{margin:0;width:8px;height:8px;}
+        .conversationBody{padding:7px 8px 7px;}
+        .chatMessages{gap:9px;padding:4px 1px 10px;}
+        .welcome{padding:17px 6px;}
+        .welcomeIcon{width:42px;height:42px;margin-bottom:10px;}
+        .welcome h3{font-size:17px;}
+        .welcome p{font-size:12px;line-height:1.6;}
+        .suggestion{font-size:10px;}
+        .bubble{max-width:97%;padding:10px 11px;border-radius:11px;}
+        .bubble p{font-size:12px;line-height:1.6;}
+        .bubble small,.bubbleTop small{font-size:8px;}
+        .chatForm{gap:6px;padding:7px;}
+        .chatForm textarea{font-size:16px;min-height:45px;max-height:112px;padding:8px;}
+        .chatForm button{width:42px;height:42px;flex-basis:42px;font-size:15px;}
+        .chatFooter{font-size:8px;padding-top:6px;}
+        .chatFooter span:last-child{display:none;}
+        .nextHint{font-size:10px;padding:9px;}
+        .siteWindowBar{min-height:58px;padding:8px;align-items:center;}
+        .siteWindowBar>div:first-child{min-width:0;max-width:48%;}
+        .siteWindowBar strong{font-size:11px;}
+        .siteWindowBar span{font-size:8px;}
+        .siteWindowActions{gap:4px;}
+        .siteWindowActions button{padding:7px 8px;min-height:36px;font-size:9px;}
+        .siteWindowActions .closeSite{width:36px;}
+      }
+      @media(max-height:650px) and (max-width:850px){
+        .stepsPanel{padding-top:8px;padding-bottom:7px;}
+        .stepsPanel h1{margin-top:3px;}
+        .stepsIntro{margin-bottom:6px;}
+        .stepsList button{min-height:46px;}
+        .conversation{height:calc(100dvh - 185px);min-height:330px;}
+        .conversationHeader{padding:9px 12px;}
+        .conversationBody{padding-top:6px;}
+      }
+      @media(max-width:380px){
+        header a{max-width:28%;font-size:9px;}
+        .viewSiteButton{padding:8px;font-size:9px;}
+        .headerProgress{font-size:8px;}
+        .stepsList button{flex-basis:146px;}
+        .conversation{height:clamp(370px,calc(100dvh - 210px),600px);}
+        .moduleIdentity h2{font-size:14px;}
+        .siteWindowBar>div:first-child{max-width:42%;}
+      }
     `}</style>
   </main>;
 }

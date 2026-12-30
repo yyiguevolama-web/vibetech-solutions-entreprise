@@ -112,14 +112,14 @@ export default function VibeCodingLabPage() {
       <section className="hero">
         <div className="heroText">
           <div className="eyebrow">LABORATOIRE SPÉCIALISÉ · FORMATION VIBE CODING</div>
-          <h1>Ton idée.<br /><em>Ton application.</em></h1>
-          <p>Transforme une idée en projet web avec une méthode guidée : cadrer, dialoguer avec l'IA, construire, tester, sécuriser et livrer.</p>
+          <h1>Construis.<br /><em>Teste. Publie.</em></h1>
+          <p>Un véritable atelier de création : ton coach IA t’accompagne, ton éditeur te permet de construire et ton aperçu te montre le résultat.</p>
           <div className="heroBadges"><span>01 · Prompt</span><span>02 · Construction</span><span>03 · Tests</span><span>04 · Livraison</span></div>
         </div>
         <div className="heroVisual"><div className="orb">✦</div><div className="floating f1">⌘ Prompt engineering</div><div className="floating f2">▣ Interface web</div><div className="floating f3">✓ Tests & qualité</div><div className="visualCore"><span>VIBE</span><strong>BUILD</strong><small>CREATE WITH INTENTION</small></div></div>
       </section>
 
-      <section className="courseLaunch"><div><span>PARCOURS PROFESSIONNEL · 12 MODULES</span><h2>Apprends le Vibe Coding en construisant ton propre projet.</h2><p>Leçons, ateliers pratiques, livrables et progression guidée, du cadrage jusqu’à la présentation finale.</p></div><Link href="/laboratoire/vibe-coding/parcours">Entrer dans le laboratoire Vibe Coding →</Link></section>
+      <section className="courseLaunch"><div><span>PARCOURS PROFESSIONNEL · 12 MODULES</span><h2>Passe de l’idée à un vrai projet avec ton coach IA.</h2><p>Leçons, ateliers pratiques, livrables et progression guidée, du cadrage jusqu’à la présentation finale.</p></div><Link href="/laboratoire/vibe-coding/parcours">Démarrer avec le coach IA →</Link></section>
 
       <section className="workspace">
         <div className="sectionHead"><div><div className="eyebrow">ESPACE DE TRAVAIL</div><h2>Atelier de création</h2><p>Prépare ton projet, formule les instructions puis expérimente dans l'éditeur.</p></div><div className="status"><i /> Environnement local</div></div>
@@ -139,7 +139,7 @@ export default function VibeCodingLabPage() {
             <div className="promptPanel panel">
               <div className="panelTitle"><span>02</span><div><b>Prompt de développement</b><small>Un brief clair donne de meilleures instructions à l'IA</small></div><button className="subtle" onClick={copyPrompt}>Copier le prompt</button></div>
               <textarea className="promptBox" value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Ton prompt structuré apparaîtra ici. Tu peux aussi le rédiger librement..." rows={7} />
-              <p className="hint">Cet atelier prépare et organise tes instructions. La génération de code par IA nécessite un service IA configuré séparément.</p>
+              <p className="hint">Besoin d’un accompagnement IA ? Ouvre le parcours guidé : ton coach spécialisé t’aide à construire ton projet étape par étape.</p>
             </div>
 
             <div className="editorPanel panel">
@@ -208,6 +208,34 @@ export default function VibeCodingLabPage() {
           .editorWrap,.preview{height:320px;min-height:260px}
           .method{margin-top:20px}
         }
+        /* Refonte visuelle : atelier premium, lisible et compact */
+        .vibeLab{background:radial-gradient(ellipse at 78% 5%,#243d70 0%,transparent 32%),radial-gradient(ellipse at 4% 42%,#102d4b 0%,transparent 35%),#071426}
+        .topbar{max-width:1320px;margin:0 auto;height:64px;position:relative}
+        .hero{max-width:1180px;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);margin:25px auto 22px;gap:28px}
+        .hero h1{font-size:clamp(40px,5vw,64px);letter-spacing:-2.8px;line-height:1.02}
+        .heroText>p{max-width:570px;font-size:13px;color:#bdcce1}
+        .heroVisual{height:225px;border-radius:22px;border-color:#7caaff35;box-shadow:0 22px 65px #02081780}
+        .floating{border-color:#82b4ff40;background:#102944ee;backdrop-filter:blur(12px)}
+        .courseLaunch{max-width:1180px;margin:0 auto 30px;padding:19px 22px;border-color:#719eff65;box-shadow:0 16px 45px #02081766}
+        .courseLaunch a{padding:14px 18px;font-size:11px;box-shadow:0 8px 24px #426eff40;transition:transform .2s,filter .2s}
+        .courseLaunch a:hover,.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+        .workspace,.method,.vibeLab footer{max-width:1180px}
+        .sectionHead{align-items:center}
+        .panel{background:linear-gradient(150deg,#10243eee,#0b1a2eee);border-color:#7899c42b;box-shadow:0 16px 45px #02081755}
+        .panelTitle>span{background:linear-gradient(135deg,#275c9b,#543d91);color:#d7e7ff}
+        .brief input,.brief textarea,.promptBox{background:#071629;border-color:#7189ad40;padding:12px;font-size:12px}
+        .brief input:focus,.brief textarea:focus,.promptBox:focus{border-color:#73aaff;box-shadow:0 0 0 3px #4285ff18}
+        .primary{background:linear-gradient(100deg,#347cf6,#8259ef);box-shadow:0 7px 20px #3269ed35;transition:transform .2s,filter .2s}
+        .editorPanel{border-color:#83a9e044}
+        .editorHead{background:#122944}
+        .tabs button.active{background:#3567aa}
+        .editorFoot{background:#0b1a2d}
+        .method{background:linear-gradient(145deg,#10243d,#0b192d);border-color:#ffffff22}
+        .steps article{background:linear-gradient(145deg,#183354,#12243b);border-color:#ffffff20;transition:transform .2s,border-color .2s}
+        .steps article:hover{transform:translateY(-2px);border-color:#78aaff75}
+        .status{padding:9px 12px;border:1px solid #ffffff1e;border-radius:30px;background:#102640}
+        @media(max-width:950px){.hero{grid-template-columns:minmax(0,1fr) 290px}}
+        @media(max-width:720px){.topbar{height:58px}.hero{margin:20px auto;grid-template-columns:1fr}.hero h1{font-size:43px}.heroVisual{height:190px}.courseLaunch{margin:0 auto 24px}.courseLaunch h2{font-size:18px;line-height:1.35}.sectionHead h2,.method h2{font-size:22px}.brief,.promptPanel{padding:14px}.editorHead{background:transparent}.editorFoot{align-items:stretch;flex-direction:column}.editorFoot .primary{width:100%}}
       `}
       </style>
     </main>

@@ -75,7 +75,7 @@ begin
  if not found then raise exception 'Cet examen n’est pas publié ou la session est fermée.'; end if;
  insert into public.academy_exam_attempts(session_id,course_id,quiz_id,user_id)
  values(s.id,s.course_id,s.quiz_id,auth.uid())
- on conflict(session_id,user_id) do update set last_seen_at=now()
+ on conflict(session_id,user_id) do update set status='in_progress',started_at=now(),last_seen_at=now(),submitted_at=null,answers_count=0
  returning * into a;
  if a.status<>'in_progress' then raise exception 'Cette tentative est déjà terminée.'; end if;
  if now()>a.started_at+make_interval(mins=>s.duration_minutes) then
@@ -188,10 +188,10 @@ begin
  end if;
  select q.* into v_quiz from public.academy_quizzes q
  join public.academy_exam_sessions s on s.quiz_id=q.id
- where q.course_id=p_course_id and s.published and s.is_open
- and (s.opens_at is null or s.opens_at<=now()) and (s.closes_at is null or s.closes_at>now())
+ join public.academy_exam_attempts active_attempt on active_attempt.quiz_id=q.id and active_attempt.user_id=auth.uid() and active_attempt.status='in_progress'
+ where q.course_id=p_course_id and s.published
  order by q.created_at desc limit 1;
- if not found then raise exception 'La session d’examen est fermée.'; end if;
+ if not found then raise exception 'Aucune tentative active pour cet examen.'; end if;
  select * into v_attempt from public.academy_exam_attempts
  where quiz_id=v_quiz.id and user_id=auth.uid() and status='in_progress' for update;
  if not found then raise exception 'Aucune tentative active pour cet examen.'; end if;
@@ -220,3 +220,36 @@ begin
   'timed_out',v_timed_out,'certificate_code',case when v_passed then v_certificate.certificate_code else null end,
   'certificate_id',case when v_passed then v_certificate.id else null end);
 end; $$;
+
+-- Résultats et historique des alertes visibles uniquement aux responsables de la formation.
+create or replace function public.academy_trainer_exam_results()
+returns table(course_title text,candidate_name text,candidate_email text,score integer,passed boolean,submitted_at timestamptz)
+language sql stable security definer set search_path=public
+as $$
+ select c.title,coalesce(nullif(p.full_name,''),'Apprenant'),p.email,r.score,r.passed,r.submitted_at
+ from public.academy_results r
+ join public.academy_quizzes q on q.id=r.quiz_id
+ join public.academy_courses c on c.id=q.course_id
+ left join public.profiles p on p.id=r.user_id
+ where public.academy_can_manage_course(c.id)
+ order by r.submitted_at desc
+$$;
+
+create or replace function public.academy_trainer_exam_event_history()
+returns table(course_title text,candidate_name text,event_type text,event_details jsonb,occurred_at timestamptz)
+language sql stable security definer set search_path=public
+as $$
+ select c.title,coalesce(nullif(p.full_name,''),'Apprenant'),e.event_type,e.details,e.created_at
+ from public.academy_exam_events e
+ join public.academy_exam_attempts a on a.id=e.attempt_id
+ join public.academy_courses c on c.id=a.course_id
+ left join public.profiles p on p.id=a.user_id
+ where public.academy_can_manage_course(c.id) and e.event_type<>'heartbeat'
+ order by e.created_at desc
+ limit 500
+$$;
+
+revoke all on function public.academy_trainer_exam_results() from public;
+revoke all on function public.academy_trainer_exam_event_history() from public;
+grant execute on function public.academy_trainer_exam_results() to authenticated;
+grant execute on function public.academy_trainer_exam_event_history() to authenticated;

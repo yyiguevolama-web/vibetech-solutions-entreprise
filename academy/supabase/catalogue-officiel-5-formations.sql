@@ -51,16 +51,16 @@ begin
       loop
         module_index := module_index + 1;
         insert into public.academy_modules(course_id, title, description, position)
-        values (v_course_id, m->>'title', m->>'description', module_index)
+        values (v_course_id, m->>0, m->>1, module_index)
         returning id into v_module_id;
 
         insert into public.academy_lessons(module_id, title, content, video_url, position)
         values (
           v_module_id,
           'Leçon et mise en pratique',
-          'OBJECTIF' || E'\n' || (m->>'description') ||
-          E'\n\nCOURS' || E'\n' || (m->>'content') ||
-          E'\n\nEXERCICE, ERREUR À ÉVITER ET QUESTION' || E'\n' || (m->>'practice'),
+          'OBJECTIF' || E'\n' || (m->>1) ||
+          E'\n\nCOURS' || E'\n' || (m->>2) ||
+          E'\n\nEXERCICE, ERREUR À ÉVITER ET QUESTION' || E'\n' || (m->>3),
           null,
           1
         );

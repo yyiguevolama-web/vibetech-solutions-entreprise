@@ -17,12 +17,14 @@ export default function TrainerDashboard(){
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
   if(!profile||!["admin","formateur"].includes(profile.role)){setError("Accès réservé aux administrateurs et formateurs.");setLoading(false);return;}
   setRole(profile.role);
-  const [c,o,p]=await Promise.all([
+  const [c,o,p,res,ev]=await Promise.all([
    supabase.from("academy_courses").select("id,title,published").order("title"),
    supabase.rpc("academy_trainer_exam_overview"),
-   profile.role==="admin"?supabase.from("profiles").select("id,email,full_name,role").order("email"):Promise.resolve({data:[],error:null} as any)
+   profile.role==="admin"?supabase.from("profiles").select("id,email,full_name,role").order("email"):Promise.resolve({data:[],error:null} as any),
+   supabase.rpc("academy_trainer_exam_results"),
+   supabase.rpc("academy_trainer_exam_event_history")
   ]);
-  if(c.error||o.error||p.error){setError((c.error||o.error||p.error)?.message||"Erreur de chargement");setLoading(false);return;}
+  if(c.error||o.error||p.error||res.error||ev.error){setError((c.error||o.error||p.error||res.error||ev.error)?.message||"Erreur de chargement");setLoading(false);return;}
   setCourses((c.data||[]) as Course[]);setRows((o.data||[]) as Overview[]);setPeople((p.data||[]) as Person[]);setResults(res.data||[]);setEvents(ev.data||[]);
   setCourseId(v=>v||(c.data?.[0]?.id||""));setLoading(false);
  },[router]);

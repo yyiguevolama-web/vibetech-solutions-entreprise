@@ -1,6 +1,10 @@
 import {NextRequest,NextResponse} from "next/server";
 export const runtime="nodejs";
 export async function POST(request:NextRequest){
+ let consumedTeamId:string|null=null;
+ let creditNeedsRefund=false;
+ let refundUrl="";
+ let refundHeaders:Record<string,string>={};
  try{
   const authorization=request.headers.get("authorization")||"";
   const token=authorization.startsWith("Bearer ")?authorization.slice(7):"";
@@ -17,9 +21,13 @@ export async function POST(request:NextRequest){
   const messages=body.messages.slice(-12).filter((m:any)=>["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,4000)}));
   if(!messages.length||messages[messages.length-1].role!=="user")return NextResponse.json({error:"Message invalide."},{status:400});
   const creditResponse=await fetch(supabaseUrl+"/rest/v1/rpc/academy_consume_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
-  if(!creditResponse.ok)return NextResponse.json({error:"L’accès à l’IA nécessite un abonnement Premium actif avec des crédits disponibles. Contacte l’administration après ton paiement."},{status:402});
+  if(!creditResponse.ok)return NextResponse.json({error:"L’accès à l’IA est réservé aux membres d’un abonnement TEAM actif."},{status:402});
   const creditResult=await creditResponse.json();
-  if(!creditResult?.allowed)return NextResponse.json({error:"Ton abonnement IA Premium est absent, expiré ou tes crédits sont épuisés. Contacte l’administration pour le renouveler."},{status:402});
+  if(!creditResult?.allowed){const reason=creditResult?.reason;const error=reason==="daily_time_limit"?"Tu as atteint ton heure quotidienne d’utilisation de l’IA. Ton temps sera réinitialisé demain.":reason==="team_credits_empty"?"Le portefeuille TEAM n’a plus de crédits. Contacte le responsable de l’équipe.":"Tu ne fais partie d’aucun abonnement TEAM actif. Contacte l’administration.";return NextResponse.json({error,seconds_remaining:creditResult?.seconds_remaining||0,credits_remaining:creditResult?.credits_remaining||0},{status:402});}
+  consumedTeamId=typeof creditResult.team_id==="string"?creditResult.team_id:null;
+  creditNeedsRefund=Boolean(consumedTeamId);
+  refundUrl=supabaseUrl+"/rest/v1/rpc/academy_refund_ai_credit";
+  refundHeaders={apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"};
   const course = ["vibe-course","workshop-course"].includes(body.mode) ? body.course : null;
   const isWorkshopCourse = body.mode === "workshop-course";
   const courseSystem = course && typeof course === "object"
@@ -48,9 +56,9 @@ export async function POST(request:NextRequest){
   const requestBody:any={model,system:courseSystem,messages,max_tokens:5000};
   const completion=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01"},body:JSON.stringify(requestBody),cache:"no-store"});
   const result=await completion.json();
-  if(!completion.ok){await fetch(supabaseUrl+"/rest/v1/rpc/academy_refund_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"}).catch(()=>{});return NextResponse.json({error:result.error?.message||"Claude n’a pas pu répondre."},{status:502});}
+  if(!completion.ok){await fetch(refundUrl,{method:"POST",headers:refundHeaders,body:JSON.stringify({p_team_id:consumedTeamId}),cache:"no-store"}).catch(()=>{});creditNeedsRefund=false;return NextResponse.json({error:result.error?.message||"Claude n’a pas pu répondre."},{status:502});}
   const reply=Array.isArray(result.content)?result.content.filter((part:any)=>part.type==="text").map((part:any)=>part.text).join("\n"):"";
-  if(typeof reply!=="string"||!reply.trim()){await fetch(supabaseUrl+"/rest/v1/rpc/academy_refund_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"}).catch(()=>{});return NextResponse.json({error:"Réponse vide du service IA."},{status:502});}
+  if(typeof reply!=="string"||!reply.trim()){await fetch(refundUrl,{method:"POST",headers:refundHeaders,body:JSON.stringify({p_team_id:consumedTeamId}),cache:"no-store"}).catch(()=>{});creditNeedsRefund=false;return NextResponse.json({error:"Réponse vide du service IA."},{status:502});}
   return NextResponse.json({reply:reply.trim()});
- }catch(error:any){return NextResponse.json({error:error?.message||"Erreur interne de l’assistant."},{status:500});}
+ }catch(error:any){if(creditNeedsRefund&&consumedTeamId&&refundUrl){await fetch(refundUrl,{method:"POST",headers:refundHeaders,body:JSON.stringify({p_team_id:consumedTeamId}),cache:"no-store"}).catch(()=>{});}return NextResponse.json({error:error?.message||"Erreur interne de l’assistant."},{status:500});}
 }

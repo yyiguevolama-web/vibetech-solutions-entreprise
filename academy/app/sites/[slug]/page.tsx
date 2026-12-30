@@ -1,10 +1,10 @@
 export const dynamic = "force-dynamic";
 
-export default async function PublishedStudentSite({ params }: { params: { slug: string } }) {
+export default async function PublishedStudentSite({ params }: { params: Promise<{ slug: string }> }) {\n  const { slug } = await params;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !anon) return <main style={{fontFamily:"Arial",padding:40}}>Service de publication indisponible.</main>;
-  const response = await fetch(url + "/rest/v1/vibe_published_sites?select=title,html,slug&slug=eq." + encodeURIComponent(params.slug) + "&limit=1", {
+  const response = await fetch(url + "/rest/v1/vibe_published_sites?select=title,html,slug&slug=eq." + encodeURIComponent(slug) + "&limit=1", {
     headers: { apikey: anon, Authorization: "Bearer " + anon },
     cache: "no-store"
   });

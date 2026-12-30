@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../../lib/supabase";
 import MonacoCodeEditor from "../../../../components/MonacoCodeEditor";
@@ -41,6 +41,10 @@ export default function VibeCodingPathPage() {
   const [siteCreated, setSiteCreated] = useState(false);
   const [showSite, setShowSite] = useState(false);
   const [suggestedCode, setSuggestedCode] = useState("");
+  const [attachment, setAttachment] = useState<{name:string;text:string}|null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const [publishedUrl, setPublishedUrl] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey);
@@ -72,10 +76,33 @@ export default function VibeCodingPathPage() {
     setChatError("");
     setSuggestedCode("");
   }, [active]);
+  async function importChatFile(file?: File) {
+    if (!file) return;
+    const allowed = /\\.(txt|md|html|htm|css|js|jsx|ts|tsx|json|csv|py|sql|xml|yaml|yml)$/i.test(file.name);
+    if (!allowed) { setChatError("Format non pris en charge. Importe un fichier texte ou code (TXT, PDF et documents Word ne sont pas encore pris en charge)."); return; }
+    if (file.size > 100 * 1024) { setChatError("Le fichier est trop volumineux. Limite : 100 Ko par fichier."); return; }
+    try { const text = await file.text(); setAttachment({name:file.name,text}); setChatError(""); }
+    catch { setChatError("Impossible de lire ce fichier sur cet appareil."); }
+  }
+  async function publishSite() {
+    if (!siteCode.trim() || !siteCode.toLowerCase().includes("<html")) { setChatError("Le code HTML du site n’est pas prêt à être publié."); return; }
+    setPublishing(true); setChatError("");
+    try {
+      const {data:{session}} = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Connecte-toi pour publier ton site.");
+      const response = await fetch("/api/vibe-sites", {method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({title:projectName || current.title,html:siteCode})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "La publication a échoué.");
+      const url = window.location.origin + "/sites/" + data.slug;
+      setPublishedUrl(url); setNotice("Ton site est publié et accessible avec son lien public.");
+      try { await navigator.clipboard.writeText(url); } catch {}
+    } catch (error:any) { setChatError(error?.message || "Impossible de publier le site."); }
+    finally { setPublishing(false); }
+  }
   async function sendToCoach(event?: React.FormEvent) {
     event?.preventDefault();
     const value=chatInput.trim();
-    if(!value||sending)return;
+    if((!value&&!attachment)||sending)return;
     if(value.toLowerCase()==="suivant"){
       if(!canAdvance){setChat(old=>[...old,{role:"user",content:value},{role:"assistant",content:"Pas encore ! Termine d’abord l’exercice avec moi. Je te demanderai d’écrire suivant lorsque ton travail sera suffisant."}]);setChatInput("");return;}
       setDone(old=>old.includes(active)?old:[...old,active]);setChatInput("");setCanAdvance(false);
@@ -83,7 +110,8 @@ export default function VibeCodingPathPage() {
       else setChat(old=>[...old,{role:"assistant",content:"Félicitations ! Tu as terminé les 12 modules du parcours."}]);
       return;
     }
-    const next=[...chat,{role:"user" as const,content:value}];setChat(next);setChatInput("");setSending(true);setChatError("");
+    const messageContent = value + (attachment ? "\\n\\n[FICHIER IMPORTÉ : "+attachment.name+"]\\n"+attachment.text+"\\n[FIN DU FICHIER]" : "");
+    const next=[...chat,{role:"user" as const,content:messageContent}];setChat(next);setChatInput("");setAttachment(null);setSending(true);setChatError("");
     try{
       const {data:{session}}=await supabase.auth.getSession();
       if(!session?.access_token)throw new Error("Connecte-toi à ton compte VibeTech pour utiliser le coach IA.");
@@ -104,7 +132,7 @@ export default function VibeCodingPathPage() {
     if (active < modules.length - 1) setActive(active + 1);
   }
   return <main className="path">
-    <header><Link href="/laboratoire/vibe-coding">← Retour au laboratoire</Link><div className="brand"><span>✦</span> VIBETECH <small>VIBE CODING</small></div><div className="headerActions">{siteCreated&&<button className="viewSiteButton" onClick={()=>setShowSite(true)}>↗ Voir mon site</button>}<div className="headerProgress">{done.length} / 12 étapes terminées</div></div></header>
+    <header><Link href="/laboratoire/vibe-coding">← Retour au laboratoire</Link><div className="brand"><span>✦</span> VIBETECH <small>VIBE CODING</small></div><div className="headerActions">{siteCreated&&<><button className="viewSiteButton" onClick={()=>setShowSite(true)}>↗ Voir mon site</button><button className="publishButton" onClick={publishSite} disabled={publishing}>{publishing?"Publication…":"↗ Publier mon site"}</button></>}{publishedUrl&&<a className="publishedLink" href={publishedUrl} target="_blank" rel="noreferrer">Site en ligne ↗</a>}<div className="headerProgress">{done.length} / 12 étapes terminées</div></div></header>
     <div className="workspace">
       <aside className="stepsPanel">
         <div className="panelEyebrow">TON PARCOURS</div>
@@ -134,7 +162,7 @@ export default function VibeCodingPathPage() {
           {canAdvance&&<div className="nextHint"><strong>✓ Étape validée !</strong> Écris « suivant » pour commencer l’étape suivante.</div>}
           <form className="chatForm" onSubmit={sendToCoach}>
             <textarea value={chatInput} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void sendToCoach();}}} placeholder={canAdvance?'Écris « suivant » pour continuer…':'Écris ton message au coach IA…'} disabled={sending} rows={2}/>
-            <button disabled={sending||!chatInput.trim()} aria-label="Envoyer le message">{sending?"…":"➤"}</button>
+            <button disabled={sending||(!chatInput.trim()&&!attachment)} aria-label="Envoyer le message">{sending?"…":"➤"}</button>
           </form>
           <div className="chatFooter"><span>Entrée pour envoyer · Maj + Entrée pour un retour à la ligne</span><span>VibeTech AI · Apprentissage accompagné</span></div>
         </div>
@@ -164,7 +192,7 @@ export default function VibeCodingPathPage() {
       .brand{font-size:13px;letter-spacing:1.8px;font-weight:900;color:#171a20}.brand>span{display:inline-grid;place-items:center;width:29px;height:29px;margin-right:8px;border-radius:9px;background:#171a20;color:#fff;font-size:16px}.brand small{display:block;margin:2px 0 0 39px;font-size:8px;letter-spacing:2px;color:#9299a3}
       .headerActions{display:flex;align-items:center;gap:14px}.headerProgress{font-size:11px;color:#7b8490;font-weight:650}
       .viewSiteButton{border:0;background:#171a20;color:#fff;padding:11px 16px;border-radius:9px;font-size:11px;font-weight:750;cursor:pointer;box-shadow:0 3px 8px #171a201c}
-      .workspace{max-width:1680px;height:calc(100vh - 106px);min-height:620px;margin:18px auto 0;display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px}
+      .publishButton{border:0;background:#146c43;color:#fff;padding:11px 14px;border-radius:9px;font-size:11px;font-weight:750;cursor:pointer}.publishButton:disabled{opacity:.55;cursor:wait}.publishedLink{font-size:10px;color:#146c43;text-decoration:underline;font-weight:700}.attachmentChip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 11px;border:1px solid #dce3eb;background:#f5f8fc;border-radius:8px;font-size:11px;color:#334155}.attachmentChip button{border:0;background:transparent;color:#64748b;font-size:18px;cursor:pointer}.chatForm .attachButton{width:40px;height:40px;flex:0 0 40px;background:#eef1f4;color:#293443;font-size:17px;border-radius:9px}\n      .workspace{max-width:1680px;height:calc(100vh - 106px);min-height:620px;margin:18px auto 0;display:grid;grid-template-columns:292px minmax(0,1fr);gap:16px}
       .stepsPanel,.conversation{min-height:0;background:#fff;border:1px solid #e5e7eb;border-radius:15px;overflow:hidden;box-shadow:0 8px 28px #1b24300a}
       .stepsPanel{padding:22px 17px;display:flex;flex-direction:column}.panelEyebrow{font-size:9px;letter-spacing:1.7px;color:#8a929d;font-weight:850}.stepsPanel h1{font-size:21px;line-height:1.25;letter-spacing:-.6px;margin:10px 0 6px;color:#1c222b}.stepsIntro{font-size:11px;color:#858d98;line-height:1.6;margin:0}
       .progressTrack{height:5px;background:#eef0f2;border-radius:8px;overflow:hidden;margin-top:20px}.progressTrack span{display:block;height:100%;background:#262c35;border-radius:8px}.progressText{font-size:9px;color:#8a929d;margin:8px 0 14px;font-weight:650}
@@ -294,7 +322,7 @@ export default function VibeCodingPathPage() {
       }
       @media(max-width:380px){
         header a{max-width:28%;font-size:9px;}
-        .viewSiteButton{padding:8px;font-size:9px;}
+        .viewSiteButton{padding:8px;font-size:9px}.publishButton{padding:8px 9px;font-size:9px}.publishedLink{font-size:8px;}
         .headerProgress{font-size:8px;}
         .stepsList button{flex-basis:146px;}
         .conversation{height:clamp(370px,calc(100dvh - 210px),600px);}

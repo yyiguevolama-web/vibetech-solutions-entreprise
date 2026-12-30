@@ -11,11 +11,11 @@ export default function TrainerDashboard(){
  const [role,setRole]=useState("");const [courses,setCourses]=useState<Course[]>([]);const [people,setPeople]=useState<Person[]>([]);
  const [rows,setRows]=useState<Overview[]>([]);const [results,setResults]=useState<any[]>([]);const [events,setEvents]=useState<any[]>([]);const [courseId,setCourseId]=useState("");const [trainerId,setTrainerId]=useState("");
  const [duration,setDuration]=useState("60");const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);const [message,setMessage]=useState("");const [error,setError]=useState("");
- const load=useCallback(async()=>{
-  setLoading(true);setError("");
+ const load=useCallback(async(silent=false)=>{
+  if(!silent)setLoading(true);setError("");
   const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/");return;}
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
-  if(!profile||!["admin","formateur"].includes(profile.role)){setError("Accès réservé aux administrateurs et formateurs.");setLoading(false);return;}
+  if(!profile||!["admin","formateur"].includes(profile.role)){setError("Accès réservé aux administrateurs et formateurs.");if(!silent)setLoading(false);return;}
   setRole(profile.role);
   const [c,o,p,res,ev]=await Promise.all([
    supabase.from("academy_courses").select("id,title,published").order("title"),
@@ -24,11 +24,11 @@ export default function TrainerDashboard(){
    supabase.rpc("academy_trainer_exam_results"),
    supabase.rpc("academy_trainer_exam_event_history")
   ]);
-  if(c.error||o.error||p.error||res.error||ev.error){setError((c.error||o.error||p.error||res.error||ev.error)?.message||"Erreur de chargement");setLoading(false);return;}
+  if(c.error||o.error||p.error||res.error||ev.error){setError((c.error||o.error||p.error||res.error||ev.error)?.message||"Erreur de chargement");if(!silent)setLoading(false);return;}
   setCourses((c.data||[]) as Course[]);setRows((o.data||[]) as Overview[]);setPeople((p.data||[]) as Person[]);setResults(res.data||[]);setEvents(ev.data||[]);
-  setCourseId(v=>v||(c.data?.[0]?.id||""));setLoading(false);
+  setCourseId(v=>v||(c.data?.[0]?.id||""));if(!silent)setLoading(false);
  },[router]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void load();const refresh=window.setInterval(()=>void load(true),15000);return()=>window.clearInterval(refresh);},[load]);
  async function configure(published:boolean,isOpen:boolean){
   if(!courseId)return;setBusy(true);setError("");setMessage("");
   const {error:e}=await supabase.rpc("academy_set_exam_session",{p_course_id:courseId,p_published:published,p_is_open:isOpen,p_duration_minutes:Number(duration),p_opens_at:null,p_closes_at:null});
@@ -52,7 +52,7 @@ export default function TrainerDashboard(){
  <div className="grid"><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><label>Durée (minutes)<input type="number" min="5" max="240" value={duration} onChange={e=>setDuration(e.target.value)}/></label><div className="tag">{role==="admin"?"Administrateur":"Formateur"}</div></div>
  <div className="actions"><button className="btn" disabled={busy||!courseId||Number(duration)<5||Number(duration)>240} onClick={()=>void configure(true,false)}>Publier · session fermée</button><button className="btn" disabled={busy||!courseId||Number(duration)<5||Number(duration)>240} onClick={()=>void configure(true,true)}>Publier et ouvrir</button><button className="btn secondary" disabled={busy||!courseId} onClick={()=>void configure(true,false)}>Fermer la session</button><button className="btn danger" disabled={busy||!courseId} onClick={()=>void configure(false,false)}>Dépublier</button></div></section>
  {role==="admin"&&<section className="panel"><h2>Affecter un formateur</h2><p className="muted">Choisis un compte existant et une formation. L’affectation lui donnera accès à la gestion de cette formation, sans droits d’administration globaux.</p><div className="grid"><label>Compte<select value={trainerId} onChange={e=>setTrainerId(e.target.value)}><option value="">Sélectionner un compte</option>{people.filter(p=>p.role!=="admin").map(p=><option key={p.id} value={p.id}>{p.full_name||p.email} · {p.email} ({p.role})</option>)}</select></label><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><button className="btn" disabled={busy||!trainerId||!courseId} onClick={()=>void assign()}>Affecter le formateur</button></div></section>}
- <section className="panel"><h2>Surveillance des candidats</h2><p className="muted">Actualise le tableau pour consulter les connexions, la progression, les dernières activités et les alertes.</p><div className="metrics"><div className="metric"><b>{rows.filter(r=>r.status==="in_progress").length}</b>En cours</div><div className="metric"><b>{rows.filter(r=>r.status==="completed").length}</b>Terminés</div><div className="metric"><b>{rows.reduce((n,r)=>n+Number(r.alert_count||0),0)}</b>Alertes enregistrées</div></div>
+ <section className="panel"><h2>Surveillance des candidats</h2><p className="muted">Actualisation automatique toutes les 15 secondes : connexions, progression, dernières activités et alertes.</p><div className="metrics"><div className="metric"><b>{rows.filter(r=>r.status==="in_progress").length}</b>En cours</div><div className="metric"><b>{rows.filter(r=>r.status==="completed").length}</b>Terminés</div><div className="metric"><b>{rows.reduce((n,r)=>n+Number(r.alert_count||0),0)}</b>Alertes enregistrées</div></div>
  <div className="tablewrap"><table><thead><tr><th>Formation / candidat</th><th>Statut</th><th>Début</th><th>Dernière activité</th><th>Progression</th><th>Alertes</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.attempt_id||r.course_id+"-"+i}><td><b>{r.course_title}</b><br/>{r.candidate_name||"Aucun candidat"}{r.candidate_email?<><br/><span className="muted">{r.candidate_email}</span></>:null}</td><td><span className={"status "+(r.status==="in_progress"?"active":r.status==="completed"?"completed":r.status==="expired"?"expired":"waiting")}>{r.status==="in_progress"?"En cours":r.status==="completed"?"Terminé":r.status==="expired"?"Temps écoulé":"En attente"}</span></td><td>{fmt(r.started_at)}</td><td>{fmt(r.last_seen_at)}</td><td>{r.answers_count||0}/20</td><td>{r.alert_count||0}</td></tr>)}</tbody></table></div>
  {rows.length===0&&<p className="muted">Aucune tentative enregistrée pour le moment.</p>}</section>
  <section className="panel"><h2>Résultats des examens</h2><p className="muted">Historique des notes obtenues par les candidats des formations que tu gères.</p><div className="tablewrap"><table><thead><tr><th>Formation</th><th>Apprenant</th><th>Note</th><th>Décision</th><th>Soumis le</th></tr></thead><tbody>{results.map((r,i)=><tr key={i}><td>{r.course_title}</td><td>{r.candidate_name}<br/><span className="muted">{r.candidate_email}</span></td><td><b>{r.score}%</b></td><td>{r.passed?"Réussi":"À reprendre"}</td><td>{fmt(r.submitted_at)}</td></tr>)}</tbody></table></div>{results.length===0&&<p className="muted">Aucun résultat pour le moment.</p>}</section>

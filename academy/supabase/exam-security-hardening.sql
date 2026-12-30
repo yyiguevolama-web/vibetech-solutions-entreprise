@@ -24,15 +24,15 @@ begin
 
  -- Une tentative active est toujours prioritaire, même si le formateur a
  -- fermé ou dépublié la session depuis son démarrage.
- select a.*,s.duration_minutes into a,v_duration
- from public.academy_exam_attempts a
- join public.academy_exam_sessions s on s.id=a.session_id
- where a.course_id=p_course_id
-   and a.user_id=auth.uid()
-   and a.status='in_progress'
- order by a.started_at desc
+ select attempt,s.duration_minutes into a,v_duration
+ from public.academy_exam_attempts attempt
+ join public.academy_exam_sessions s on s.id=attempt.session_id
+ where attempt.course_id=p_course_id
+   and attempt.user_id=auth.uid()
+   and attempt.status='in_progress'
+ order by attempt.started_at desc
  limit 1
- for update of a;
+ for update of attempt;
 
  if found then
    return jsonb_build_object(

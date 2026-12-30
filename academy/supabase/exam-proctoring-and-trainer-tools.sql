@@ -204,7 +204,7 @@ begin
  if v_total_lessons=0 or v_done_lessons<>v_total_lessons then raise exception 'Termine toutes les leçons avant de passer l’examen.'; end if;
  for v_i in 0..19 loop
    v_q:=v_questions->v_i;
-   v_answer:=case when (p_answers->>v_i) ~ '^[0-9]+ (p_answers->>v_i)::integer else -1 end;
+   v_answer:=case when (p_answers->>v_i) ~ '^[0-9]+$' then (p_answers->>v_i)::integer else -1 end;
    if v_answer=coalesce((v_q->>'correct_index')::integer,(v_q->>'answer_index')::integer,(v_q->>'answer')::integer,-999) then v_correct:=v_correct+1; end if;
  end loop;
  v_score:=round(v_correct*100.0/20); v_passed:=v_score>=80;

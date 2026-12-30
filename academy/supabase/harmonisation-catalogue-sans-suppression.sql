@@ -129,7 +129,7 @@ end $$;
 update public.academy_courses
 set description = regexp_replace(
   coalesce(description, ''),
-  '^Formation officielle importée depuis les PDF VibeTech[.]\\s*',
+  '^Formation officielle importée depuis les PDF VibeTech[.][[:space:]]*',
   ''
 )
 where description like 'Formation officielle importée depuis les PDF VibeTech.%';

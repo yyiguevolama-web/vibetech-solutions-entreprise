@@ -20,6 +20,9 @@ export async function POST(request:NextRequest){
   if(!Array.isArray(body.messages)||body.messages.length===0)return NextResponse.json({error:"Écris une question pour commencer."},{status:400});
   const messages=body.messages.slice(-12).filter((m:any)=>["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,14000)}));
   if(!messages.length||messages[messages.length-1].role!=="user")return NextResponse.json({error:"Message invalide."},{status:400});
+  const images=Array.isArray(body.images)?body.images.slice(0,1):[];
+  const imageBlocks=images.filter((img:any)=>["image/jpeg","image/png","image/webp","image/gif"].includes(img?.mediaType)&&typeof img?.data==="string"&&img.data.length>0&&img.data.length<=7000000).map((img:any)=>({type:"image",source:{type:"base64",media_type:img.mediaType,data:img.data}}));
+  if(imageBlocks.length){const last=messages[messages.length-1];last.content=[{type:"text",text:last.content},...imageBlocks];}
   const creditResponse=await fetch(supabaseUrl+"/rest/v1/rpc/academy_consume_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
   if(!creditResponse.ok)return NextResponse.json({error:"L’accès à l’IA est réservé aux membres d’un abonnement TEAM actif."},{status:402});
   const creditResult=await creditResponse.json();

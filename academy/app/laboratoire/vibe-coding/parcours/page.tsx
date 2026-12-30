@@ -121,7 +121,7 @@ export default function VibeCodingPathPage() {
       return;
     }
     const messageContent = value + (attachment ? "\\n\\n[FICHIER IMPORTÉ : "+attachment.name+"]\\n"+attachment.text+"\\n[FIN DU FICHIER]" : "") + (imageAttachment ? "\\n[IMAGE JOINTE : "+imageAttachment.name+"]" : "");
-    const next=[...chat,{role:"user" as const,content:messageContent}];setChat(next);setChatInput("");setAttachment(null);setSending(true);setChatError("");
+    const next=[...chat,{role:"user" as const,content:messageContent}];setChat(next);setChatInput("");setAttachment(null);if(imageAttachment){URL.revokeObjectURL(imageAttachment.preview);setImageAttachment(null);}setSending(true);setChatError("");
     try{
       const {data:{session}}=await supabase.auth.getSession();
       if(!session?.access_token)throw new Error("Connecte-toi à ton compte VibeTech pour utiliser le coach IA.");
@@ -332,6 +332,76 @@ export default function VibeCodingPathPage() {
         .conversation{height:calc(100dvh - 185px);min-height:330px;}
         .conversationHeader{padding:9px 12px;}
         .conversationBody{padding-top:6px;}
+      }
+      /* Refonte visuelle de l’espace de travail du coach IA */
+      .path{background:radial-gradient(ellipse at 80% 0%,#172d55 0%,#0b1426 42%,#080f1d 100%);color:#eaf1ff;padding-left:clamp(12px,2vw,30px);padding-right:clamp(12px,2vw,30px)}
+      .path,.path h1,.path h2,.path h3,.path p,.path span,.path small,.path label,.path a,.path strong{color:inherit}
+      header{border-bottom:1px solid #ffffff18}
+      header a{color:#b8c7df}
+      .brand{color:#f4f7ff}.brand>span{background:linear-gradient(135deg,#4d8dff,#8b5cf6);box-shadow:0 5px 20px #477df855}.brand small{color:#91a6c8}
+      .headerProgress{color:#a8bad5}
+      .viewSiteButton{background:linear-gradient(135deg,#3979f6,#6554dc);box-shadow:0 8px 24px #3d69db45}
+      .publishButton{background:linear-gradient(135deg,#0e9b70,#087b62);box-shadow:0 8px 24px #0e9b7040}
+      .publishedLink{color:#79e4b8}
+      .workspace{gap:14px}
+      .stepsPanel{background:linear-gradient(160deg,#172b4c 0%,#101d34 70%,#101a2c 100%);border:1px solid #ffffff20;box-shadow:0 18px 50px #0004;color:#eaf1ff}
+      .stepsPanel h1{color:#f4f7ff;font-size:22px;letter-spacing:-.7px}
+      .panelEyebrow{color:#85a8e8;letter-spacing:2px}
+      .stepsIntro,.progressText{color:#a9bbd5}
+      .progressTrack{background:#ffffff18}.progressTrack span{background:linear-gradient(90deg,#4d9cff,#9b78ff);box-shadow:0 0 12px #619aff80}
+      .stepsList button{color:#dbe7fa;border-color:transparent}
+      .stepsList button:not(:disabled):hover{background:#ffffff0d;border-color:#ffffff18}
+      .stepsList button:disabled{opacity:.35}
+      .stepsList button.selected{background:linear-gradient(100deg,#315a9a70,#7155bd35);border-color:#7ba9ff70;box-shadow:inset 3px 0 #76a8ff}
+      .stepNumber{background:#ffffff12;color:#c4d4ec;border:1px solid #ffffff12}
+      .completed .stepNumber{background:#0d765b;color:#c5ffe8;border-color:#2acb9b55}
+      .stepName{color:#edf4ff}.stepState{color:#91a7c8}
+      .conversation{background:#f8faff;border:1px solid #ffffff40;box-shadow:0 22px 60px #0005}
+      .conversationHeader{background:linear-gradient(110deg,#ffffff 0%,#f1f5ff 100%);border-bottom:1px solid #e0e8f5;padding-left:clamp(16px,2.2vw,32px);padding-right:clamp(16px,2.2vw,32px)}
+      .moduleIdentity>span{color:#587fc0;letter-spacing:1.7px}
+      .moduleIdentity h2{color:#15243b;font-size:20px}
+      .moduleIdentity p{color:#687991}
+      .coachStatus{background:#eaf8f2;border:1px solid #ccefe0;color:#137a57;letter-spacing:.9px}
+      .conversationBody{background:linear-gradient(180deg,#f8faff 0%,#eef3fb 100%);padding-left:clamp(14px,2.2vw,32px);padding-right:clamp(14px,2.2vw,32px)}
+      .chatMessages{scrollbar-width:thin;scrollbar-color:#c5d2e5 transparent}
+      .welcome{max-width:680px}
+      .welcomeIcon{background:linear-gradient(135deg,#397cf4,#7556db);box-shadow:0 12px 30px #4b75d94a;border-radius:18px}
+      .welcome h3{color:#172844;font-size:27px}
+      .welcome p{color:#60728d}
+      .suggestion{background:#fff;border:1px solid #dce6f4;color:#42618b;border-radius:10px;box-shadow:0 5px 18px #2a47700b}
+      .bubble{background:#fff;border:1px solid #e1e8f2;border-radius:15px;box-shadow:0 6px 20px #203b6410;padding:16px 19px}
+      .bubble.assistant{border-top-left-radius:5px}
+      .bubble.user{background:linear-gradient(135deg,#2857a0,#394c91);border-color:#355eaa;border-bottom-right-radius:5px;box-shadow:0 8px 22px #315ba52a}
+      .bubble small{color:#6d83a2}.bubble.user small{color:#d1ddf5}
+      .bubble p{color:#273b59;font-size:13px;line-height:1.8}.bubble.user p{color:#fff}
+      .deleteMessage:hover{background:#eef2f8}
+      .chatForm{border:1px solid #d4dfed;background:#fff;border-radius:16px;box-shadow:0 10px 30px #24436b12;padding:11px}
+      .chatForm:focus-within{border-color:#7da6ed;box-shadow:0 0 0 4px #6b9af01c,0 12px 28px #24436b12}
+      .chatForm textarea{color:#1c2e49;font-size:14px}
+      .chatForm textarea::placeholder{color:#91a0b5}
+      .chatForm button{background:linear-gradient(135deg,#397cf4,#6556d9);box-shadow:0 5px 14px #496bd64a}
+      .chatForm .attachButton{background:#edf3fc;color:#42618b;box-shadow:none}
+      .chatFooter{color:#7c8da6}
+      .attachmentChip{background:#fff;border-color:#d5e1f0;color:#385273;border-radius:10px}
+      .chatError{color:#b42336}
+      .nextHint{background:#e6f7ef;border:1px solid #bdebd4;color:#176b4a}
+      .nextHint strong{color:#176b4a}
+      .siteWindow{box-shadow:0 30px 100px #0008}
+      @media(max-width:850px){
+        .path{background:linear-gradient(160deg,#0b1426 0%,#13284a 38%,#eef3fb 38%,#eef3fb 100%)}
+        .stepsPanel{box-shadow:0 12px 30px #0003}
+        .conversation{box-shadow:0 16px 42px #142b4d20}
+        .conversationHeader{padding-left:15px;padding-right:15px}
+        .conversationBody{padding-left:12px;padding-right:12px}
+      }
+      @media(max-width:520px){
+        .path{background:linear-gradient(160deg,#0b1426 0%,#13284a 31%,#eef3fb 31%,#eef3fb 100%)}
+        .stepsPanel h1{font-size:18px}
+        .conversationHeader{padding:11px 10px}
+        .moduleIdentity h2{font-size:16px}
+        .welcome h3{font-size:19px}
+        .bubble{padding:11px 12px}
+        .chatForm{border-radius:13px}
       }
       @media(max-width:380px){
         header a{max-width:28%;font-size:9px;}

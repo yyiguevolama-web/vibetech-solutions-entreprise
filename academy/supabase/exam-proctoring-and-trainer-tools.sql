@@ -1,6 +1,10 @@
 -- VibeTech Academy — surveillance pédagogique et attribution des formateurs.
 begin;
 
+-- Autoriser le nouveau rôle dans le schéma central des profils.
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check(role in ('admin','member','formateur'));
+
 create table if not exists public.academy_exam_attempts (
  id uuid primary key default gen_random_uuid(),
  session_id uuid not null references public.academy_exam_sessions(id) on delete cascade,

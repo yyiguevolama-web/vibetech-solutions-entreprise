@@ -160,7 +160,10 @@ export default function VibeCodingPathPage() {
           </div>
           {chatError&&<p className="chatError">{chatError}</p>}
           {canAdvance&&<div className="nextHint"><strong>✓ Étape validée !</strong> Écris « suivant » pour commencer l’étape suivante.</div>}
+          <>{attachment&&<div className="attachmentChip"><span>📎 {attachment.name}</span><button type="button" onClick={()=>setAttachment(null)} aria-label="Retirer le fichier">×</button></div>}</>
           <form className="chatForm" onSubmit={sendToCoach}>
+            <input ref={fileInputRef} type="file" hidden accept=".txt,.md,.html,.htm,.css,.js,.jsx,.ts,.tsx,.json,.csv,.py,.sql,.xml,.yaml,.yml" onChange={e=>void importChatFile(e.target.files?.[0])}/>
+            <button type="button" className="attachButton" aria-label="Importer un fichier" title="Importer un fichier" onClick={()=>fileInputRef.current?.click()}>📎</button>
             <textarea value={chatInput} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void sendToCoach();}}} placeholder={canAdvance?'Écris « suivant » pour continuer…':'Écris ton message au coach IA…'} disabled={sending} rows={2}/>
             <button disabled={sending||(!chatInput.trim()&&!attachment)} aria-label="Envoyer le message">{sending?"…":"➤"}</button>
           </form>

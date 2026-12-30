@@ -32,12 +32,16 @@ create index if not exists academy_ai_team_ledger_team_idx on public.academy_ai_
 alter table public.academy_ai_teams enable row level security;
 alter table public.academy_ai_team_members enable row level security;
 alter table public.academy_ai_team_ledger enable row level security;
+
+-- IMPORTANT: la policy de membres ne doit jamais relire academy_ai_team_members.
+-- Les administrateurs voient toutes les lignes; un utilisateur voit sa propre adhésion.
 drop policy if exists "team members can read team" on public.academy_ai_teams;
 create policy "team members can read team" on public.academy_ai_teams for select to authenticated
  using (exists(select 1 from public.academy_ai_team_members m where m.team_id=academy_ai_teams.id and m.user_id=auth.uid()) or public.academy_is_admin());
 drop policy if exists "team members can read membership" on public.academy_ai_team_members;
-create policy "team members can read membership" on public.academy_ai_team_members for select to authenticated
- using (user_id=auth.uid() or exists(select 1 from public.academy_ai_team_members m where m.team_id=academy_ai_team_members.team_id and m.user_id=auth.uid()) or public.academy_is_admin());
+drop policy if exists "team members can read membership v2" on public.academy_ai_team_members;
+create policy "team members can read membership v2" on public.academy_ai_team_members for select to authenticated
+ using (user_id=auth.uid() or public.academy_is_admin());
 drop policy if exists "team members can read ledger" on public.academy_ai_team_ledger;
 create policy "team members can read ledger" on public.academy_ai_team_ledger for select to authenticated
  using (exists(select 1 from public.academy_ai_team_members m where m.team_id=academy_ai_team_ledger.team_id and m.user_id=auth.uid()) or public.academy_is_admin());

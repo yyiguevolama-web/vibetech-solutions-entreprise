@@ -16,6 +16,10 @@ export async function POST(request:NextRequest){
   if(!Array.isArray(body.messages)||body.messages.length===0)return NextResponse.json({error:"Écris une question pour commencer."},{status:400});
   const messages=body.messages.slice(-12).filter((m:any)=>["user","assistant"].includes(m.role)&&typeof m.content==="string").map((m:any)=>({role:m.role,content:m.content.slice(0,4000)}));
   if(!messages.length||messages[messages.length-1].role!=="user")return NextResponse.json({error:"Message invalide."},{status:400});
+  const creditResponse=await fetch(supabaseUrl+"/rest/v1/rpc/academy_consume_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"});
+  if(!creditResponse.ok)return NextResponse.json({error:"L’accès à l’IA nécessite un abonnement Premium actif avec des crédits disponibles. Contacte l’administration après ton paiement."},{status:402});
+  const creditResult=await creditResponse.json();
+  if(!creditResult?.allowed)return NextResponse.json({error:"Ton abonnement IA Premium est absent, expiré ou tes crédits sont épuisés. Contacte l’administration pour le renouveler."},{status:402});
   const course = ["vibe-course","workshop-course"].includes(body.mode) ? body.course : null;
   const isWorkshopCourse = body.mode === "workshop-course";
   const courseSystem = course && typeof course === "object"
@@ -45,9 +49,9 @@ export async function POST(request:NextRequest){
   if(model.startsWith("gpt-6"))requestBody.reasoning={effort:process.env.OPENAI_REASONING_EFFORT||"medium"};
   const completion=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+apiKey},body:JSON.stringify(requestBody),cache:"no-store"});
   const result=await completion.json();
-  if(!completion.ok)return NextResponse.json({error:result.error?.message||"Le service IA n’a pas pu répondre."},{status:502});
+  if(!completion.ok){await fetch(supabaseUrl+"/rest/v1/rpc/academy_refund_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"}).catch(()=>{});return NextResponse.json({error:result.error?.message||"Le service IA n’a pas pu répondre."},{status:502});}
   const reply=typeof result.output_text==="string"?result.output_text:result.output?.flatMap((item:any)=>Array.isArray(item.content)?item.content.filter((part:any)=>part.type==="output_text").map((part:any)=>part.text):[]).join("\n");
-  if(typeof reply!=="string"||!reply.trim())return NextResponse.json({error:"Réponse vide du service IA."},{status:502});
+  if(typeof reply!=="string"||!reply.trim()){await fetch(supabaseUrl+"/rest/v1/rpc/academy_refund_ai_credit",{method:"POST",headers:{apikey:supabaseAnon,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}",cache:"no-store"}).catch(()=>{});return NextResponse.json({error:"Réponse vide du service IA."},{status:502});}
   return NextResponse.json({reply:reply.trim()});
  }catch(error:any){return NextResponse.json({error:error?.message||"Erreur interne de l’assistant."},{status:500});}
 }

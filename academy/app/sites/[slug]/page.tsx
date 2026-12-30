@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
-export default async function PublishedStudentSite({ params }: { params: Promise<{ slug: string }> }) {\n  const { slug } = await params;
+export default async function PublishedStudentSite({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !anon) return <main style={{fontFamily:"Arial",padding:40}}>Service de publication indisponible.</main>;

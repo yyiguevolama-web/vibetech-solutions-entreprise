@@ -16,7 +16,7 @@ export default function TrainerDashboard(){
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
   if(!profile||!["admin","formateur"].includes(profile.role)){setError("Accès réservé aux administrateurs et formateurs.");if(!silent)setLoading(false);return;}
   setRole(profile.role);
-  const [c,o,p,res,ev]=await Promise.all([
+  const [c,o,res,ev]=await Promise.all([
    supabase.from("academy_courses").select("id,title,published").order("title"),
    supabase.rpc("academy_trainer_exam_overview"),
    supabase.rpc("academy_trainer_exam_results"),

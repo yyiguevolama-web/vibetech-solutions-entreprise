@@ -42,6 +42,7 @@ export default function VibeCodingPathPage() {
   const [showSite, setShowSite] = useState(false);
   const [suggestedCode, setSuggestedCode] = useState("");
   const [attachment, setAttachment] = useState<{name:string;text:string}|null>(null);
+  const [imageAttachment, setImageAttachment] = useState<{name:string;mediaType:string;data:string;preview:string}|null>(null);
   const [publishing, setPublishing] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -78,10 +79,19 @@ export default function VibeCodingPathPage() {
   }, [active]);
   async function importChatFile(file?: File) {
     if (!file) return;
+    const imageTypes = ["image/png","image/jpeg","image/webp","image/gif"];
+    if (imageTypes.includes(file.type)) {
+      if (file.size > 5 * 1024 * 1024) { setChatError("Image trop volumineuse. Limite : 5 Mo."); return; }
+      try {
+        const data = await new Promise<string>((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1] || ""); reader.onerror = reject; reader.readAsDataURL(file); });
+        setImageAttachment({name:file.name,mediaType:file.type,data,preview:URL.createObjectURL(file)}); setAttachment(null); setChatError("");
+      } catch { setChatError("Impossible de lire cette image sur cet appareil."); }
+      return;
+    }
     const allowed = /\.(txt|md|html|htm|css|js|jsx|ts|tsx|json|csv|py|sql|xml|yaml|yml)$/i.test(file.name);
-    if (!allowed) { setChatError("Format non pris en charge. Formats acceptés : TXT, MD, HTML, CSS, JavaScript, TypeScript, JSON, CSV, Python, SQL, XML et YAML. Les fichiers PDF et Word ne sont pas encore pris en charge."); return; }
+    if (!allowed) { setChatError("Format non pris en charge. Ajoute un fichier texte/code ou une image PNG, JPG, WEBP ou GIF. PDF et Word ne sont pas encore pris en charge."); return; }
     if (file.size > 100 * 1024) { setChatError("Le fichier est trop volumineux. Limite : 100 Ko par fichier."); return; }
-    try { const text = await file.text(); setAttachment({name:file.name,text}); setChatError(""); }
+    try { const text = await file.text(); setAttachment({name:file.name,text}); setImageAttachment(null); setChatError(""); }
     catch { setChatError("Impossible de lire ce fichier sur cet appareil."); }
   }
   async function publishSite() {
@@ -102,7 +112,7 @@ export default function VibeCodingPathPage() {
   async function sendToCoach(event?: React.FormEvent) {
     event?.preventDefault();
     const value=chatInput.trim();
-    if((!value&&!attachment)||sending)return;
+    if((!value&&!attachment&&!imageAttachment)||sending)return;
     if(value.toLowerCase()==="suivant"){
       if(!canAdvance){setChat(old=>[...old,{role:"user",content:value},{role:"assistant",content:"Pas encore ! Termine d’abord l’exercice avec moi. Je te demanderai d’écrire suivant lorsque ton travail sera suffisant."}]);setChatInput("");return;}
       setDone(old=>old.includes(active)?old:[...old,active]);setChatInput("");setCanAdvance(false);
@@ -110,12 +120,12 @@ export default function VibeCodingPathPage() {
       else setChat(old=>[...old,{role:"assistant",content:"Félicitations ! Tu as terminé les 12 modules du parcours."}]);
       return;
     }
-    const messageContent = value + (attachment ? "\\n\\n[FICHIER IMPORTÉ : "+attachment.name+"]\\n"+attachment.text+"\\n[FIN DU FICHIER]" : "");
+    const messageContent = value + (attachment ? "\\n\\n[FICHIER IMPORTÉ : "+attachment.name+"]\\n"+attachment.text+"\\n[FIN DU FICHIER]" : "") + (imageAttachment ? "\\n[IMAGE JOINTE : "+imageAttachment.name+"]" : "");
     const next=[...chat,{role:"user" as const,content:messageContent}];setChat(next);setChatInput("");setAttachment(null);setSending(true);setChatError("");
     try{
       const {data:{session}}=await supabase.auth.getSession();
       if(!session?.access_token)throw new Error("Connecte-toi à ton compte VibeTech pour utiliser le coach IA.");
-      const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"vibe-course",course:{title:current.title,goal:current.goal,lesson:current.lesson,task:current.task,deliverable:current.deliverable,project:"Travail de l’apprenant : "+(notes[active]||"")+". Code HTML actuel : "+siteCode},messages:next})});
+      const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({mode:"vibe-course",course:{title:current.title,goal:current.goal,lesson:current.lesson,task:current.task,deliverable:current.deliverable,project:"Travail de l’apprenant : "+(notes[active]||"")+". Code HTML actuel : "+siteCode},messages:next,images:imageAttachment?[{mediaType:imageAttachment.mediaType,data:imageAttachment.data}]:[]})});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"Le coach IA n’a pas pu répondre.");
       const completed=typeof data.reply==="string"&&data.reply.includes("[ETAPE_TERMINEE]");
       const reply=String(data.reply).replace("[ETAPE_TERMINEE]","").trim();
@@ -160,12 +170,12 @@ export default function VibeCodingPathPage() {
           </div>
           {chatError&&<p className="chatError">{chatError}</p>}
           {canAdvance&&<div className="nextHint"><strong>✓ Étape validée !</strong> Écris « suivant » pour commencer l’étape suivante.</div>}
-          <>{attachment&&<div className="attachmentChip"><span>📎 {attachment.name}</span><button type="button" onClick={()=>setAttachment(null)} aria-label="Retirer le fichier">×</button></div>}</>
+          <>{attachment&&<div className="attachmentChip"><span>📎 {attachment.name}</span><button type="button" onClick={()=>setAttachment(null)} aria-label="Retirer le fichier">×</button></div>}{imageAttachment&&<div className="attachmentChip"><span>🖼️ {imageAttachment.name} · image jointe</span><img src={imageAttachment.preview} alt="Aperçu de l’image jointe" style={{width:48,height:38,objectFit:"cover",borderRadius:5}}/><button type="button" onClick={()=>{URL.revokeObjectURL(imageAttachment.preview);setImageAttachment(null);}} aria-label="Retirer l’image">×</button></div>}</>
           <form className="chatForm" onSubmit={sendToCoach}>
-            <input ref={fileInputRef} type="file" hidden accept=".txt,.md,.html,.htm,.css,.js,.jsx,.ts,.tsx,.json,.csv,.py,.sql,.xml,.yaml,.yml" onChange={e=>void importChatFile(e.target.files?.[0])}/>
+            <input ref={fileInputRef} type="file" hidden accept=".txt,.md,.html,.htm,.css,.js,.jsx,.ts,.tsx,.json,.csv,.py,.sql,.xml,.yaml,.yml,.png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" onChange={e=>void importChatFile(e.target.files?.[0])}/>
             <button type="button" className="attachButton" aria-label="Importer un fichier" title="Importer un fichier" onClick={()=>fileInputRef.current?.click()}>📎</button>
             <textarea value={chatInput} onChange={e=>setChatInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void sendToCoach();}}} placeholder={canAdvance?'Écris « suivant » pour continuer…':'Écris ton message au coach IA…'} disabled={sending} rows={2}/>
-            <button disabled={sending||(!chatInput.trim()&&!attachment)} aria-label="Envoyer le message">{sending?"…":"➤"}</button>
+            <button disabled={sending||(!chatInput.trim()&&!attachment&&!imageAttachment)} aria-label="Envoyer le message">{sending?"…":"➤"}</button>
           </form>
           <div className="chatFooter"><span>Entrée pour envoyer · Maj + Entrée pour un retour à la ligne</span><span>VibeTech AI · Apprentissage accompagné</span></div>
         </div>

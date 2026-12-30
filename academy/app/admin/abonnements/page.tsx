@@ -33,7 +33,6 @@ export default function TeamSubscriptionsPage(){
  const [teamCredits,setTeamCredits]=useState("4000");
  const [teamDays,setTeamDays]=useState("30");
  const [selectedTeam,setSelectedTeam]=useState("");
- const [selectedMember,setSelectedMember]=useState("");
  const [search,setSearch]=useState("");
  const [bulkEmails,setBulkEmails]=useState("");
  const [busy,setBusy]=useState(false);
@@ -75,33 +74,27 @@ export default function TeamSubscriptionsPage(){
   setBusy(false);
  }
  async function addMember(){
-  if(!selectedTeam||!selectedMember)return;
+  const email=search.trim().toLowerCase();
+  if(!selectedTeam||!email)return;
   setBusy(true);setError("");setMessage("");
-  const {error:rpcError}=await supabase.rpc("academy_admin_add_team_member",{p_team_id:selectedTeam,p_user_id:selectedMember});
+  const {error:rpcError}=await supabase.rpc("academy_admin_add_team_member_by_email",{p_team_id:selectedTeam,p_email:email});
   if(rpcError)setError(rpcError.message);
-  else{setMessage("Membre ajouté au portefeuille TEAM.");setSelectedMember("");await load();}
+  else{setMessage("Membre ajouté au portefeuille TEAM.");setSearch("");await load();}
   setBusy(false);
  }
  async function addMultipleMembers(){
   if(!selectedTeam||!bulkEmails.trim())return;
   const emails=Array.from(new Set(bulkEmails.split(/[\\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean)));
   const invalid=emails.filter(email=>!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
-  const matched=emails.map(email=>({email,person:people.find(person=>(person.email||"").toLowerCase()===email)}));
-  const unknown=matched.filter(item=>!item.person).map(item=>item.email);
-  const already=matched.filter(item=>item.person&&teamMembers.some(member=>member.user_id===item.person!.id)).map(item=>item.email);
-  const candidates=matched.filter(item=>item.person&&!teamMembers.some(member=>member.user_id===item.person!.id));
   if(invalid.length){setError("Adresse(s) invalide(s) : "+invalid.join(", "));return;}
-  if(!candidates.length){setError(unknown.length?"Aucun compte existant trouvé pour ces adresses. Les apprenants doivent d’abord créer leur compte.":"Tous ces apprenants sont déjà membres de cette équipe.");return;}
   setBusy(true);setError("");setMessage("");
   let added=0;const failed:string[]=[];
-  for(const item of candidates){
-   const {error:rpcError}=await supabase.rpc("academy_admin_add_team_member",{p_team_id:selectedTeam,p_user_id:item.person!.id});
-   if(rpcError)failed.push(item.email+" ("+rpcError.message+")");else added++;
+  for(const email of emails){
+   const {error:rpcError}=await supabase.rpc("academy_admin_add_team_member_by_email",{p_team_id:selectedTeam,p_email:email});
+   if(rpcError)failed.push(email+" ("+rpcError.message+")");else added++;
   }
-  const details=[added+" apprenant(s) ajouté(s)."];
-  if(already.length)details.push(already.length+" déjà membre(s) ignoré(s).");
-  if(unknown.length)details.push("Compte(s) introuvable(s) : "+unknown.join(", ")+".");
-  if(failed.length)details.push("Échec(s) : "+failed.join("; "));
+  const details=[added+" demande(s) traitée(s)."];
+  if(failed.length)details.push("À vérifier : "+failed.join("; "));
   setMessage(details.join(" "));
   if(added)setBulkEmails("");
   await load();setBusy(false);
@@ -139,8 +132,8 @@ export default function TeamSubscriptionsPage(){
   </section>
   <section className="panel"><h2>Gérer les membres et leur consommation</h2><p className="muted">Sélectionne une équipe pour ajouter ou retirer des comptes et suivre leur utilisation quotidienne et leurs crédits consommés.</p>
    <div className="subgrid"><label>Portefeuille TEAM<select value={selectedTeam} onChange={e=>setSelectedTeam(e.target.value)}><option value="">Sélectionner une équipe</option>{teams.map(t=><option key={t.id} value={t.id}>{t.name} — {fmt(t.credits_remaining)} crédits</option>)}</select></label>
-    <label>Ajouter un apprenant (un par un)<input type="email" value={search} onChange={e=>{const value=e.target.value.trim().toLowerCase();setSearch(e.target.value);const match=people.find(p=>(p.email||"").toLowerCase()===value&&!teamMembers.some(m=>m.user_id===p.id));setSelectedMember(match?.id||"");}} placeholder="apprenant@exemple.com" autoComplete="off"/></label>
-   </div>{search.trim()&&!selectedMember&&<p className="muted">Aucun compte apprenant correspondant à cette adresse e-mail. L’apprenant doit d’abord créer son compte VibeTech Academy et apparaître dans les profils.</p>}<button className="btn activate" disabled={!selectedTeam||!selectedMember||busy} onClick={()=>void addMember()}>Ajouter ce membre</button>
+    <label>Ajouter un apprenant (un par un)<input type="email" value={search} onChange={e=>setSearch(e.target.value)} placeholder="apprenant@exemple.com" autoComplete="off"/></label>
+   </div><p className="muted">La recherche vérifie directement les comptes VibeTech Academy, même si leur fiche n’apparaît pas encore dans la liste des profils.</p><button className="btn activate" disabled={!selectedTeam||!search.trim()||busy} onClick={()=>void addMember()}>Ajouter ce membre</button>
    <div style={{marginTop:22,borderTop:"1px solid #e7edf1",paddingTop:18}}><label>Ajouter plusieurs apprenants en une seule fois</label><p className="muted">Colle plusieurs adresses e-mail, séparées par des retours à la ligne, des virgules ou des points-virgules. Les doublons et les membres déjà présents seront ignorés.</p><textarea className="bulkbox" value={bulkEmails} onChange={e=>setBulkEmails(e.target.value)} placeholder={"apprenant1@exemple.com\\napprenant2@exemple.com\\napprenant3@exemple.com"} /><button className="btn activate" disabled={!selectedTeam||!bulkEmails.trim()||busy} onClick={()=>void addMultipleMembers()}>{busy?"Ajout en cours…":"Ajouter tous les apprenants"}</button></div>
    {team&&<p className="muted">Portefeuille : <b>{team.name}</b> · Solde : <b>{fmt(team.credits_remaining)} / {fmt(team.credits_granted)}</b> · Expiration : <b>{new Date(team.expires_at).toLocaleDateString("fr-FR")}</b> · <span className="quota">1 h / jour / membre</span></p>}
    {!loading&&selectedTeam&&teamMembers.length===0?<p className="muted">Aucun membre dans cette équipe.</p>:selectedTeam&&<div className="tablewrap"><table><thead><tr><th>Membre</th><th>Rôle</th><th>Temps utilisé aujourd’hui</th><th>Crédits consommés</th><th>Action</th></tr></thead><tbody>{teamMembers.map(m=>{const p=people.find(x=>x.id===m.user_id);return <tr key={m.user_id}><td>{p?.full_name||p?.email||m.user_id.slice(0,8)}<br/><span className="muted">{p?.email||""}</span></td><td>{m.member_role==="owner"?"Responsable":"Membre"}</td><td>{fmtTime(todayUsage(m.user_id))} / 60 min</td><td>{fmt(creditsUsed(selectedTeam,m.user_id))}</td><td>{m.member_role!=="owner"&&<button className="smallbtn remove" disabled={busy} onClick={()=>void removeMember(m.user_id)}>Retirer</button>}</td></tr>})}</tbody></table></div>}

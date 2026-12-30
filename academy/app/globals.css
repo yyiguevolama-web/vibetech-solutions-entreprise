@@ -990,3 +990,40 @@ button,a{-webkit-tap-highlight-color:transparent}
   .mobile-menu-head .brand{font-size:14px!important}
   .mobile-menu-content .nav{grid-template-columns:1fr}
 }
+
+
+/* VibeTech Academy — confort mobile transversal */
+@media(max-width:650px){
+  body{font-size:15px}
+  .main{padding-top:14px!important;padding-bottom:28px!important}
+  .top{gap:10px!important}
+  .top .h1{overflow-wrap:anywhere}
+  .top>div:last-child{min-width:0}
+  .top>div:last-child>.btn,.top>div:last-child .actions .btn{min-height:44px}
+  .btn,.link{min-height:44px}
+  .actions{gap:8px}
+  .actions>.btn{flex:1 1 auto}
+  .sectionhead{width:100%}
+  .sectionhead>button,.sectionhead>.btn{max-width:100%}
+  .panel,.auth-inline,.progress-courses{overflow-wrap:anywhere}
+  .field,input,select,textarea{max-width:100%;font-size:16px}
+  .coursebody h3,.coursebody p,.manage-info strong{overflow-wrap:anywhere}
+  .manage-row .actions{width:100%}
+  .manage-row .actions>.btn{min-width:0}
+  .module-detail-layout{grid-template-columns:minmax(0,1fr)!important}
+  .module-detail-nav{position:static!important;max-height:none!important}
+  .module-detail-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-detail-footer>.btn{width:100%}
+  .progress-summary,.progress-tip,.home-bottom-banner{overflow:hidden}
+  .home-featured-card{min-width:0}
+  .home-featured-body{min-width:0}
+  .home-featured-image{background-position:center}
+  .youtube-player iframe{width:100%;max-width:100%}
+}
+@media(max-width:390px){
+  .main{padding-left:10px!important;padding-right:10px!important}
+  .top .h1{font-size:24px}
+  .actions>.btn{font-size:12px;padding:10px}
+  .module-detail-footer{grid-template-columns:1fr}
+  .home-featured-card{grid-template-columns:92px minmax(0,1fr)!important}
+}

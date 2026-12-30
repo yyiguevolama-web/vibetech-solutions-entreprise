@@ -10,68 +10,34 @@ export default function CertificatePage(){
  if(!cert)return <main className="cert-wrap">Vérification du certificat…</main>;
  const verifyUrl=typeof window!=="undefined"?window.location.origin+"/verification/"+encodeURIComponent(code):"";
  const qr="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(verifyUrl);
- return <main className="cert-wrap"><nav className="cert-actions"><Link href="/">← VibeTech Academy</Link><button onClick={()=>window.print()}>Imprimer / Enregistrer en PDF</button></nav><article className="certificate"><div className="cert-topline">VIBETECH SOLUTIONS · ACADEMY</div><div className="cert-emblem">VT</div><p className="cert-eyebrow">CERTIFICAT DE RÉUSSITE</p><h1>Certificat de formation</h1><p className="cert-intro">Ce certificat est décerné à</p><h2>{cert.student_name}</h2><p className="cert-intro">pour avoir achevé avec succès le parcours de formation</p><h3>{cert.course_title}</h3><p className="cert-copy">et satisfait aux exigences de progression et de réussite à l’examen final de VibeTech Academy.</p><div className="cert-bottom"><div><span>DÉLIVRÉ LE</span><strong>{new Date(cert.issued_at).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})}</strong><span>IDENTIFIANT : {cert.certificate_code}</span></div><div className="cert-qr"><img src={qr} alt="QR code de vérification"/><small>Scanner pour vérifier</small></div><div className="cert-sign"><strong>VibeTech Academy</strong><span>Direction pédagogique</span></div></div><div className="cert-seal">CERTIFIÉ<br/>VIBETECH</div></article>
+ return <main className="cert-wrap"><nav className="cert-actions"><Link href="/">← VibeTech Academy</Link><button onClick={()=>window.print()}>Télécharger / Imprimer le certificat</button></nav><article className="certificate"><div className="cert-frame"/><div className="cert-corner cert-corner-tl"/><div className="cert-corner cert-corner-tr"/><div className="cert-corner cert-corner-bl"/><div className="cert-corner cert-corner-br"/><div className="cert-watermark">V</div><header className="cert-header"><div className="cert-emblem"><span>VT</span></div><div className="cert-brand">VIBETECH <b>ACADEMY</b></div><div className="cert-brand-sub">VIBETECH SOLUTIONS · LEARNING & EXCELLENCE</div></header><div className="cert-rule"><i/></div><p className="cert-eyebrow">DISTINCTION · ACCOMPLISSEMENT · EXCELLENCE</p><h1>Certificat de réussite</h1><p className="cert-intro">Le présent certificat est officiellement décerné à</p><h2>{cert.student_name}</h2><div className="cert-gold-line"/><p className="cert-intro cert-course-intro">Pour avoir accompli avec succès le parcours de formation</p><h3>{cert.course_title}</h3><p className="cert-copy">et démontré les compétences, l’engagement et la maîtrise attendus selon les exigences pédagogiques de VibeTech Academy.</p><div className="cert-bottom"><div className="cert-meta"><span>DATE DE DÉLIVRANCE</span><strong>{new Date(cert.issued_at).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"})}</strong><span className="cert-id">N° {cert.certificate_code}</span></div><div className="cert-qr"><img src={qr} alt="QR code de vérification"/><small>Authenticité vérifiable</small></div><div className="cert-sign"><div className="cert-signature">VibeTech</div><div className="cert-sign-line"/><strong>La Direction</strong><span>VibeTech Academy</span></div></div><div className="cert-seal"><div className="seal-inner"><span>✦</span><b>OFFICIEL</b><small>VIBETECH</small><span>✦</span></div></div><footer className="cert-footer">APPRENDRE · PRATIQUER · RÉUSSIR <span>✦</span> CERTIFICATION AUTHENTIQUE</footer></article>
  <style jsx>{`
- .cert-wrap{min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#e8efff 0,transparent 32%),#f2f5fa;padding:26px;color:#17243b}
+ .cert-wrap{min-height:100vh;background:radial-gradient(ellipse at 15% 5%,#e4eaf5 0,transparent 32%),#eef1f6;padding:26px;color:#17243b}
  .cert-actions{max-width:1180px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
- .cert-actions a{color:#315be8;text-decoration:none;font-weight:700}
- .cert-actions button{border:0;border-radius:11px;background:#172b4d;color:white;padding:13px 18px;font-weight:800;cursor:pointer}
- .certificate{position:relative;isolation:isolate;overflow:hidden;max-width:1180px;min-height:760px;margin:auto;background:linear-gradient(135deg,#fff 0%,#fbfcff 68%,#edf3ff 100%);border:10px solid #142747;outline:2px solid #c5a45e;outline-offset:-18px;padding:62px clamp(24px,6vw,82px) 55px;text-align:center;box-shadow:0 22px 65px #14274720}
- .certificate:before{content:"";position:absolute;z-index:-1;inset:17px;border:1px solid #d7bd7b;pointer-events:none}
- .certificate:after{content:"";position:absolute;z-index:-1;width:330px;height:330px;border:1px solid #dce6f5;border-radius:50%;right:-150px;top:-145px;box-shadow:0 0 0 28px #eaf0fa,0 0 0 58px #f2f5fb}
- .cert-topline{letter-spacing:4px;font-size:12px;font-weight:900;color:#243b63}
- .cert-emblem{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:20px auto 15px;background:linear-gradient(145deg,#203b66,#0e1c35);color:#e8cc88;font-weight:900;font-size:20px;box-shadow:0 0 0 5px #f4ead2,0 0 0 7px #c5a45e}
- .cert-eyebrow{letter-spacing:5px;font-size:12px;font-weight:900;color:#a17d37;margin:28px 0 8px}
- .certificate h1{font-family:Georgia,serif;font-size:clamp(34px,5vw,58px);font-weight:500;letter-spacing:1px;margin:10px 0 25px;color:#142747}
- .cert-intro{color:#65728a;font-size:16px;line-height:1.6;margin:12px 0}
- .certificate h2{font-family:Georgia,serif;font-size:clamp(27px,4vw,43px);font-weight:500;color:#a17d37;margin:17px auto 20px;overflow-wrap:anywhere}
- .certificate h3{font-size:clamp(20px,2.5vw,27px);color:#172b4d;margin:12px 0}
- .cert-copy{max-width:650px;margin:18px auto;color:#65728a;line-height:1.7}
- .cert-bottom{display:grid;grid-template-columns:1fr 145px 1fr;gap:22px;align-items:end;text-align:left;margin-top:58px}
- .cert-bottom>div:first-child{display:grid;gap:9px;min-width:0}
- .cert-bottom span{font-size:10px;letter-spacing:1.2px;color:#7b879a;overflow-wrap:anywhere}
- .cert-bottom strong{font-size:14px;color:#172b4d;overflow-wrap:anywhere}
- .cert-qr{text-align:center}
- .cert-qr img{width:108px;height:108px;object-fit:contain;padding:5px;background:#fff;border:1px solid #e4eaf2;border-radius:8px}
- .cert-qr small{display:block;font-size:10px;color:#7b879a;margin-top:5px}
- .cert-sign{display:grid;text-align:center;gap:8px;border-top:1px solid #b9a06b;padding-top:12px}
- .cert-seal{position:absolute;right:7%;top:115px;border:2px solid #c5a45e;border-radius:50%;width:82px;height:82px;display:grid;place-content:center;color:#a17d37;font-size:9px;font-weight:900;line-height:1.5;transform:rotate(12deg);background:#fff9}
- @media(max-width:760px){
-  .cert-wrap{padding:12px 10px 24px}
-  .cert-actions{align-items:stretch;flex-direction:column;margin-bottom:12px}
-  .cert-actions a{font-size:13px;padding:5px 2px}
-  .cert-actions button{width:100%;min-height:46px}
-  .certificate{min-height:0;border-width:7px;outline-offset:-13px;padding:34px 17px 25px}
-  .certificate:before{inset:12px}
-  .certificate:after{width:190px;height:190px;right:-110px;top:-100px}
-  .cert-topline{font-size:9px;letter-spacing:2px;padding:0 25px}
-  .cert-emblem{width:49px;height:49px;font-size:16px;margin:15px auto}
-  .cert-eyebrow{font-size:9px;letter-spacing:3px;margin:22px 0 7px}
-  .certificate h1{font-size:clamp(27px,8vw,38px);line-height:1.08;margin:10px 0 18px}
-  .cert-intro{font-size:13px;margin:10px 0}
-  .certificate h2{font-size:clamp(22px,6.4vw,31px);line-height:1.18;margin:14px 0;overflow-wrap:anywhere}
-  .certificate h3{font-size:19px;line-height:1.3}
-  .cert-copy{font-size:12px;line-height:1.6;margin:13px auto}
-  .cert-bottom{grid-template-columns:minmax(0,1fr) 92px;gap:14px;margin-top:28px;align-items:center}
-  .cert-bottom span{font-size:8px;letter-spacing:.7px}
-  .cert-bottom strong{font-size:11px;line-height:1.4}
-  .cert-qr img{width:78px;height:78px}
-  .cert-qr small{font-size:8px}
-  .cert-sign{grid-column:1/-1;margin:4px 18px 0}
-  .cert-seal{right:18px;top:78px;width:49px;height:49px;font-size:6px;border-width:1px}
- }
- @media(max-width:360px){
-  .certificate{padding-left:13px;padding-right:13px}
-  .cert-topline{font-size:8px;letter-spacing:1.5px}
-  .cert-bottom{grid-template-columns:minmax(0,1fr) 78px;gap:8px}
-  .cert-qr img{width:68px;height:68px}
-  .cert-seal{right:14px;top:72px}
- }
- @media print{
-  .cert-wrap{padding:0;background:white}
-  .cert-actions{display:none}
-  .certificate{box-shadow:none;max-width:none;min-height:100vh;break-inside:avoid}
-  @page{size:landscape;margin:8mm}
- }
+ .cert-actions a{color:#203b66;text-decoration:none;font-weight:800}
+ .cert-actions button{border:0;border-radius:9px;background:#172b4d;color:#fff;padding:13px 19px;font-weight:800;cursor:pointer}
+ .certificate{position:relative;isolation:isolate;overflow:hidden;max-width:1180px;min-height:760px;margin:auto;padding:48px clamp(30px,7vw,92px) 64px;text-align:center;background:linear-gradient(145deg,#fff 0%,#fff 58%,#f3f6fb 100%);border:12px solid #142747;outline:2px solid #c6a45e;outline-offset:-21px;box-shadow:0 24px 70px #14274724}
+ .cert-frame{position:absolute;inset:17px;border:1px solid #c6a45e;pointer-events:none;z-index:-1}
+ .cert-corner{position:absolute;width:70px;height:70px;border-color:#c6a45e;border-style:solid;opacity:.85;z-index:1}
+ .cert-corner-tl{top:22px;left:22px;border-width:2px 0 0 2px}.cert-corner-tr{top:22px;right:22px;border-width:2px 2px 0 0}.cert-corner-bl{bottom:22px;left:22px;border-width:0 0 2px 2px}.cert-corner-br{bottom:22px;right:22px;border-width:0 2px 2px 0}
+ .cert-watermark{position:absolute;z-index:-1;left:50%;top:47%;transform:translate(-50%,-50%);font-family:Georgia,serif;font-size:390px;font-weight:900;color:#1c3760;opacity:.025;line-height:1;pointer-events:none}
+ .cert-header{position:relative;z-index:2}.cert-emblem{width:66px;height:66px;margin:0 auto 13px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#294a78,#0d1d37);color:#e8d19a;box-shadow:0 0 0 5px #f6eedc,0 0 0 7px #c6a45e;font-family:Georgia,serif;font-weight:900;font-size:20px}.cert-brand{font-size:18px;letter-spacing:5px;color:#182e50;font-weight:900}.cert-brand b{color:#a9823d}.cert-brand-sub{margin-top:7px;font-size:9px;letter-spacing:2.5px;color:#78849a}
+ .cert-rule{height:1px;background:linear-gradient(90deg,transparent,#c6a45e 20%,#c6a45e 80%,transparent);margin:24px auto 20px;max-width:720px;position:relative}.cert-rule i{position:absolute;left:50%;top:50%;width:9px;height:9px;background:#c6a45e;transform:translate(-50%,-50%) rotate(45deg);border:2px solid white}
+ .cert-eyebrow{letter-spacing:4px;font-size:10px;font-weight:900;color:#a17d37;margin:18px 0 8px}
+ .certificate h1{font-family:Georgia,serif;font-size:clamp(38px,5vw,60px);font-weight:500;letter-spacing:.5px;margin:8px 0 20px;color:#142747}
+ .cert-intro{color:#65728a;font-size:15px;line-height:1.6;margin:10px 0}
+ .certificate h2{font-family:Georgia,serif;font-size:clamp(30px,4vw,45px);font-weight:500;color:#a17d37;margin:14px auto 12px;overflow-wrap:anywhere}
+ .cert-gold-line{height:2px;width:min(390px,65%);margin:0 auto 17px;background:linear-gradient(90deg,transparent,#c6a45e,transparent)}
+ .cert-course-intro{margin-top:12px}.certificate h3{font-family:Georgia,serif;font-size:clamp(21px,2.6vw,29px);color:#172b4d;margin:12px 0}
+ .cert-copy{max-width:670px;margin:16px auto;color:#65728a;line-height:1.7;font-size:14px}
+ .cert-bottom{display:grid;grid-template-columns:1fr 135px 1fr;gap:24px;align-items:end;text-align:center;margin-top:48px}
+ .cert-meta{display:grid;gap:9px;text-align:left;min-width:0}.cert-bottom span{font-size:9px;letter-spacing:1.4px;color:#7b879a;overflow-wrap:anywhere}.cert-bottom strong{font-size:13px;color:#172b4d;overflow-wrap:anywhere}.cert-id{font-size:9px!important;letter-spacing:.7px!important}
+ .cert-qr{text-align:center}.cert-qr img{width:104px;height:104px;object-fit:contain;padding:5px;background:#fff;border:1px solid #d9c38e}.cert-qr small{display:block;font-size:9px;color:#7b879a;margin-top:5px}
+ .cert-sign{display:grid;text-align:center;gap:5px}.cert-signature{font-family:cursive;font-size:28px;font-style:italic;color:#294a78;transform:rotate(-5deg)}.cert-sign-line{height:1px;background:#b9a06b;width:80%;margin:0 auto 5px}.cert-sign strong{font-size:12px}.cert-sign span{font-size:9px}
+ .cert-seal{position:absolute;right:8%;top:155px;width:88px;height:88px;border-radius:50%;padding:5px;background:linear-gradient(145deg,#e5cd91,#a9823d);box-shadow:0 3px 12px #14274720;transform:rotate(10deg)}.seal-inner{height:100%;border:1px dashed #fff7dc;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fffdf5;gap:3px}.seal-inner span{font-size:10px}.seal-inner b{font-size:9px;letter-spacing:1px}.seal-inner small{font-size:7px;letter-spacing:1.5px}
+ .cert-footer{position:absolute;bottom:30px;left:0;right:0;text-align:center;color:#77849a;font-size:8px;letter-spacing:2px}.cert-footer span{color:#b18a46;padding:0 12px}
+ @media(max-width:760px){.cert-wrap{padding:12px 10px 24px}.cert-actions{align-items:stretch;flex-direction:column;margin-bottom:12px}.cert-actions a{font-size:13px;padding:5px 2px}.cert-actions button{width:100%;min-height:46px}.certificate{min-height:0;border-width:7px;outline-offset:-13px;padding:32px 18px 66px}.cert-frame{inset:12px}.cert-corner{width:35px;height:35px}.cert-corner-tl,.cert-corner-tr{top:16px}.cert-corner-bl,.cert-corner-br{bottom:16px}.cert-corner-tl,.cert-corner-bl{left:16px}.cert-corner-tr,.cert-corner-br{right:16px}.cert-watermark{font-size:210px}.cert-emblem{width:50px;height:50px;font-size:16px}.cert-brand{font-size:13px;letter-spacing:3px}.cert-brand-sub{font-size:7px;letter-spacing:1.2px}.cert-rule{margin:19px auto 15px}.cert-eyebrow{font-size:8px;letter-spacing:2px;margin:15px 0 7px;padding:0 18px}.certificate h1{font-size:clamp(29px,8vw,39px);line-height:1.08;margin:9px 0 16px}.cert-intro{font-size:12px;margin:9px 0}.certificate h2{font-size:clamp(23px,6.5vw,32px);line-height:1.18;margin:12px 0}.certificate h3{font-size:19px;line-height:1.3}.cert-copy{font-size:11px;line-height:1.6;margin:12px auto}.cert-seal{right:18px;top:118px;width:52px;height:52px;padding:3px}.seal-inner{gap:1px}.seal-inner span{font-size:6px}.seal-inner b{font-size:5px}.seal-inner small{font-size:4px}.cert-bottom{grid-template-columns:minmax(0,1fr) 82px;gap:12px;margin-top:28px;align-items:center}.cert-meta{text-align:left}.cert-bottom span{font-size:7px;letter-spacing:.6px}.cert-bottom strong{font-size:10px;line-height:1.4}.cert-qr img{width:72px;height:72px}.cert-qr small{font-size:7px}.cert-sign{grid-column:1/-1;margin:5px 18px 0}.cert-signature{font-size:22px}.cert-footer{bottom:22px;font-size:6px;letter-spacing:1px}.cert-footer span{padding:0 5px}}
+ @media(max-width:360px){.certificate{padding-left:13px;padding-right:13px}.cert-bottom{grid-template-columns:minmax(0,1fr) 72px;gap:8px}.cert-qr img{width:64px;height:64px}.cert-seal{right:15px;top:108px}}
+ @media print{@page{size:A4 landscape;margin:7mm}.cert-wrap{padding:0;background:white;min-height:0}.cert-actions{display:none}.certificate{max-width:none;width:100%;min-height:185mm;height:185mm;box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cert-footer{bottom:25px}}
 `}</style></main>
 }

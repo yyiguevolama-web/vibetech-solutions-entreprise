@@ -1,7 +1,6 @@
 -- VibeTech Academy — correctifs de sécurité et de reprise des examens.
 -- À exécuter dans Supabase SQL Editor après le déploiement du code.
--- Ce correctif empêche de remettre le chronomètre à zéro en actualisant la page.
--- Il vérifie aussi que le candidat est bien inscrit à la formation.
+-- Empêche la remise à zéro du chronomètre au rechargement et vérifie l'inscription.
 
 begin;
 
@@ -22,8 +21,6 @@ begin
    raise exception 'Inscris-toi à cette formation avant de commencer son examen.';
  end if;
 
- -- Une tentative active est toujours prioritaire, même si le formateur a
- -- fermé ou dépublié la session depuis son démarrage.
  select attempt,s.duration_minutes into a,v_duration
  from public.academy_exam_attempts attempt
  join public.academy_exam_sessions s on s.id=attempt.session_id
@@ -51,8 +48,6 @@ begin
    raise exception 'Cet examen n’est pas publié ou la session est fermée.';
  end if;
 
- -- Un rechargement conserve l'heure de départ ; seule une nouvelle tentative
- -- après une soumission/expiration peut repartir avec un nouveau chronomètre.
  insert into public.academy_exam_attempts(session_id,course_id,quiz_id,user_id)
  values(s.id,s.course_id,s.quiz_id,auth.uid())
  on conflict(session_id,user_id) do update
@@ -96,7 +91,6 @@ begin
    raise exception 'Inscris-toi à cette formation avant d’accéder à son examen.';
  end if;
 
- -- Le statut de publication/ouverture ne bloque plus un candidat déjà engagé.
  select q.* into v_quiz
  from public.academy_quizzes q
  join public.academy_exam_sessions s on s.quiz_id=q.id
@@ -242,43 +236,7 @@ begin
      answers_count=(
        select count(*)::integer
        from jsonb_array_elements_text(p_answers) answer(value)
-       where case when answer.value ~ '^[0-9]+
-     )
- where id=v_attempt.id;
-
- if v_passed then
-   insert into public.academy_certificates(user_id,course_id)
-   values(auth.uid(),p_course_id)
-   on conflict(user_id,course_id) do update
-     set course_id=excluded.course_id
-   returning * into v_certificate;
- else
-   select * into v_certificate
-   from public.academy_certificates
-   where user_id=auth.uid() and course_id=p_course_id;
- end if;
-
- return jsonb_build_object(
-   'score',v_score,
-   'correct',v_correct,
-   'total',20,
-   'passed',v_passed,
-   'timed_out',v_timed_out,
-   'certificate_code',case when v_passed then v_certificate.certificate_code else null end,
-   'certificate_id',case when v_passed then v_certificate.id else null end
- );
-end;
-$$;
-
-revoke all on function public.academy_start_exam_attempt(uuid) from public;
-revoke all on function public.academy_get_final_exam(uuid) from public;
-revoke all on function public.academy_submit_final_exam(uuid,jsonb) from public;
-grant execute on function public.academy_start_exam_attempt(uuid) to authenticated;
-grant execute on function public.academy_get_final_exam(uuid) to authenticated;
-grant execute on function public.academy_submit_final_exam(uuid,jsonb) to authenticated;
-
-commit;
- then answer.value::integer between 0 and 3 else false end
+       where answer.value ~ '^[0-3]$'
      )
  where id=v_attempt.id;
 

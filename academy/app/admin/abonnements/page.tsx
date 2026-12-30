@@ -84,8 +84,8 @@ export default function TeamSubscriptionsPage(){
  }
  async function addMultipleMembers(){
   if(!selectedTeam||!bulkEmails.trim())return;
-  const emails=Array.from(new Set(bulkEmails.split(/[\\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean)));
-  const invalid=emails.filter(email=>!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email));
+  const emails=Array.from(new Set(bulkEmails.split(/[\s,;]+/).map(value=>value.trim().toLowerCase()).filter(Boolean)));
+  const invalid=emails.filter(email=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
   if(invalid.length){setError("Adresse(s) invalide(s) : "+invalid.join(", "));return;}
   setBusy(true);setError("");setMessage("");
   let added=0;const failed:string[]=[];

@@ -5,10 +5,10 @@ import {randomBytes} from "node:crypto";
 export const runtime="nodejs";
 
 function normalizePart(value:string){
- return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").trim();
+ return value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"").trim();
 }
 function makeBaseUsername(fullName:string){
- const parts=fullName.trim().split(/\\s+/).filter(Boolean);
+ const parts=fullName.trim().split(/\s+/).filter(Boolean);
  if(parts.length<2)return normalizePart(parts[0]||"apprenant");
  const first=normalizePart(parts[0]);
  const last=normalizePart(parts[parts.length-1]);
@@ -34,10 +34,10 @@ export async function POST(request:NextRequest){
   const {data:adminProfile,error:profileError}=await admin.from("profiles").select("role").eq("id",user.id).single();
   if(profileError||adminProfile?.role!=="admin")return NextResponse.json({error:"Action réservée à l'administration."},{status:403});
   const body=await request.json();
-  const fullName=typeof body.fullName==="string"?body.fullName.trim().replace(/\\s+/g," "):"";
+  const fullName=typeof body.fullName==="string"?body.fullName.trim().replace(/\s+/g," "):"";
   const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
   if(fullName.length<3||fullName.length>120)return NextResponse.json({error:"Saisis le nom complet de l'apprenant."},{status:400});
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return NextResponse.json({error:"Adresse e-mail invalide."},{status:400});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return NextResponse.json({error:"Adresse e-mail invalide."},{status:400});
   const base=makeBaseUsername(fullName);
   if(!base)return NextResponse.json({error:"Impossible de créer un identifiant à partir de ce nom."},{status:400});
   let username=base;

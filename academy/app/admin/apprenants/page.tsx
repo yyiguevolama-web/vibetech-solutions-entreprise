@@ -26,7 +26,7 @@ export default function AdminStudentsPage(){
  }
  async function copyCredentials(){
   if(!credentials)return;
-  await navigator.clipboard.writeText("VibeTech Academy\\nNom : "+credentials.fullName+"\\nIdentifiant : "+credentials.username+"\\nMot de passe : "+credentials.password+"\\nConnexion : "+window.location.origin);
+  await navigator.clipboard.writeText("VibeTech Academy\nNom : "+credentials.fullName+"\nIdentifiant : "+credentials.username+"\nMot de passe : "+credentials.password+"\nConnexion : "+window.location.origin);
  }
  return <main style={{minHeight:"100vh",background:"#f3f6fa",padding:"28px 16px",color:"#172b42",fontFamily:"Arial,sans-serif"}}>
   <div style={{maxWidth:760,margin:"auto"}}>

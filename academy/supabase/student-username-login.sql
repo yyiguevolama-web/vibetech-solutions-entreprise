@@ -25,7 +25,7 @@ begin
     order by created_at, id
   loop
     words := string_to_array(
-      regexp_replace(trim(coalesce(p.full_name, '')), '\\s+', ' ', 'g'),
+      regexp_replace(trim(coalesce(p.full_name, '')), '\s+', ' ', 'g'),
       ' '
     );
     first_part := '';

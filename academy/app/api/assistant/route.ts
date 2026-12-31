@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const runpodKey = process.env.RUNPOD_API_KEY;
-    const endpointId = process.env.RUNPOD_ENDPOINT_ID;
+    const endpointId = process.env.RUNPOD_ENDPOINT_ID || "qwen3-32b-awq";
     const model = process.env.RUNPOD_MODEL || "Qwen/Qwen3-32B-AWQ";
 
     if (!url || !anonKey) {

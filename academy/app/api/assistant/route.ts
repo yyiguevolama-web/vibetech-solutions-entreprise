@@ -91,7 +91,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Écris une question avant d'envoyer ton message." }, { status: 400 });
     }
 
-    const { data: credit, error: creditError } = await userClient.rpc("academy_consume_ai_credit");
+    const creditResult = await userClient.rpc("academy_consume_ai_credit");
+    const credit: any = creditResult.data;
+    const creditError = creditResult.error;
     if (creditError || !credit) {
       return NextResponse.json({ error: "La gestion des crédits IA n'est pas prête. Contacte l'administration." }, { status: 503 });
     }

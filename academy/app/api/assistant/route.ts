@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
 
     const payload: any = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      if (chargedTeamId) await userClient.rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId });
+      if (chargedTeamId) await (userClient as any).rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId });
       chargedTeamId = null;
       const status = upstream.status === 429 ? 503 : 502;
       return NextResponse.json({
@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
         ? raw.map((part: any) => typeof part?.text === "string" ? part.text : "").join("").trim()
         : "";
     if (!reply) {
-      if (chargedTeamId) await userClient.rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId });
+      if (chargedTeamId) await (userClient as any).rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId });
       chargedTeamId = null;
       return NextResponse.json({ error: "Le moteur IA a renvoyé une réponse vide. Le crédit a été restitué." }, { status: 502 });
     }
@@ -158,7 +158,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     if (userClient && chargedTeamId) {
-      try { await userClient.rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId }); } catch { /* best-effort refund */ }
+      try { await (userClient as any).rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId }); } catch { /* best-effort refund */ }
     }
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
     return NextResponse.json({

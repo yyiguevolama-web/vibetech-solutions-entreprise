@@ -156,7 +156,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     if (userClient && chargedTeamId) {
-      await userClient.rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId }).catch(() => {});
+      try { await userClient.rpc("academy_refund_ai_credit", { p_team_id: chargedTeamId }); } catch { /* best-effort refund */ }
     }
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
     return NextResponse.json({

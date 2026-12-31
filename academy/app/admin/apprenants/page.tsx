@@ -10,7 +10,8 @@ export default function AdminStudentsPage(){
  const [email,setEmail]=useState("");
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
- const [credentials,setCredentials]=useState<Credentials|null>(null);\n useEffect(()=>{let active=true;supabase.auth.getSession().then(async({data})=>{if(!data.session){router.replace("/");return}const {data:profile}=await supabase.from("profiles").select("role").eq("id",data.session.user.id).single();if(active&&profile?.role!=="admin")router.replace("/")});return()=>{active=false}},[router]);
+ const [credentials,setCredentials]=useState<Credentials|null>(null);
+ useEffect(()=>{let active=true;supabase.auth.getSession().then(async({data})=>{if(!data.session){router.replace("/");return}const {data:profile}=await supabase.from("profiles").select("role").eq("id",data.session.user.id).single();if(active&&profile?.role!=="admin")router.replace("/")});return()=>{active=false}},[router]);
  async function createStudent(e:React.FormEvent){
   e.preventDefault();setBusy(true);setError("");setCredentials(null);
   const {data:{session}}=await supabase.auth.getSession();

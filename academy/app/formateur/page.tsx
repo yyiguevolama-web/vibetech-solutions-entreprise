@@ -9,13 +9,14 @@ export default function TrainerDashboard(){
  const router=useRouter();
  const [role,setRole]=useState("");const [courses,setCourses]=useState<Course[]>([]);
  const [rows,setRows]=useState<Overview[]>([]);const [results,setResults]=useState<any[]>([]);const [events,setEvents]=useState<any[]>([]);const [courseId,setCourseId]=useState("");const [trainerEmail,setTrainerEmail]=useState("");
- const [duration,setDuration]=useState("60");const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);const [message,setMessage]=useState("");const [error,setError]=useState("");
+ const [duration,setDuration]=useState("60");const [resetRequests,setResetRequests]=useState<any[]>([]);const [issuedPassword,setIssuedPassword]=useState<{id:string;password:string}|null>(null);const [busy,setBusy]=useState(false);const [loading,setLoading]=useState(true);const [message,setMessage]=useState("");const [error,setError]=useState("");
  const load=useCallback(async(silent=false)=>{
   if(!silent)setLoading(true);setError("");
   const {data:{session}}=await supabase.auth.getSession();if(!session){router.replace("/");return;}
   const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();
   if(!profile||!["admin","formateur"].includes(profile.role)){setError("Accès réservé aux administrateurs et formateurs.");if(!silent)setLoading(false);return;}
   setRole(profile.role);
+  const resetResponse=await fetch("/api/formateur/password-resets",{headers:{Authorization:"Bearer "+session.access_token}});if(resetResponse.ok){const resetData=await resetResponse.json();setResetRequests(resetData.requests||[]);}
   const [c,o,res,ev]=await Promise.all([
    supabase.from("academy_courses").select("id,title,published").order("title"),
    supabase.rpc("academy_trainer_exam_overview"),
@@ -27,6 +28,16 @@ export default function TrainerDashboard(){
   setCourseId(v=>v||(c.data?.[0]?.id||""));if(!silent)setLoading(false);
  },[router]);
  useEffect(()=>{void load();const refresh=window.setInterval(()=>void load(true),15000);return()=>window.clearInterval(refresh);},[load]);
+ async function issuePassword(requestId:string){
+  if(!confirm("Générer un nouveau mot de passe pour cet apprenant ?"))return;
+  setBusy(true);setError("");setMessage("");setIssuedPassword(null);
+  const {data:{session}}=await supabase.auth.getSession();
+  const response=await fetch("/api/formateur/password-resets",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+(session?.access_token||"")},body:JSON.stringify({requestId})});
+  const result=await response.json();
+  if(!response.ok){setError(result.error||"Impossible de générer le mot de passe.");}
+  else{setIssuedPassword({id:requestId,password:result.password});setResetRequests(rows=>rows.filter(row=>row.id!==requestId));setMessage("Nouveau mot de passe généré. Copie-le et transmets-le directement à l’apprenant. Il ne sera plus affiché après fermeture de cette page.");}
+  setBusy(false);
+ }
  async function configure(published:boolean,isOpen:boolean){
   if(!courseId)return;setBusy(true);setError("");setMessage("");
   const {error:e}=await supabase.rpc("academy_set_exam_session",{p_course_id:courseId,p_published:published,p_is_open:isOpen,p_duration_minutes:Number(duration),p_opens_at:null,p_closes_at:null});
@@ -57,6 +68,7 @@ export default function TrainerDashboard(){
  <div className="grid"><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><label>Durée (minutes)<input type="number" min="5" max="240" value={duration} onChange={e=>setDuration(e.target.value)}/></label><div className="tag">{role==="admin"?"Administrateur":"Formateur"}</div></div>
  <div className="actions"><button className="btn" disabled={busy||!courseId||Number(duration)<5||Number(duration)>240} onClick={()=>void configure(true,false)}>Publier · session fermée</button><button className="btn" disabled={busy||!courseId||Number(duration)<5||Number(duration)>240} onClick={()=>void configure(true,true)}>Publier et ouvrir</button><button className="btn secondary" disabled={busy||!courseId} onClick={()=>void configure(true,false)}>Fermer la session</button><button className="btn danger" disabled={busy||!courseId} onClick={()=>void configure(false,false)}>Dépublier</button></div></section>
  {role==="admin"&&<section className="panel"><h2>Affecter un formateur</h2><p className="muted">Saisis directement l’adresse e-mail du formateur et choisis une formation. Le compte doit déjà être créé sur VibeTech Academy. L’affectation lui donnera accès à cette formation, sans droits d’administration globaux.</p><div className="grid"><label>E-mail du formateur<input type="email" placeholder="formateur@exemple.com" value={trainerEmail} onChange={e=>setTrainerEmail(e.target.value)} /></label><label>Formation<select value={courseId} onChange={e=>setCourseId(e.target.value)}>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><button className="btn" disabled={busy||!trainerEmail.trim()||!courseId} onClick={()=>void assign()}>Affecter le formateur</button></div></section>}
+ <section className="panel"><h2>Gestion des nouveaux mots de passe</h2><p className="muted">Demandes envoyées par les apprenants ayant oublié leur mot de passe. Génère un nouveau mot de passe officiel et transmets-le à l’apprenant par un canal privé.</p>{issuedPassword&&<div className="notice"><b>Nouveau mot de passe (à communiquer une seule fois) :</b><div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginTop:8}}><code style={{fontSize:16,overflowWrap:"anywhere"}}>{issuedPassword.password}</code><button className="btn secondary" onClick={()=>{void navigator.clipboard.writeText(issuedPassword.password);setMessage("Mot de passe copié.")}}>Copier</button><button className="btn secondary" onClick={()=>setIssuedPassword(null)}>Masquer</button></div></div>}{resetRequests.length===0?<p className="muted">Aucune demande en attente.</p>:<div className="tablewrap"><table><thead><tr><th>Apprenant</th><th>Identifiant</th><th>E-mail</th><th>Demande reçue</th><th>Action</th></tr></thead><tbody>{resetRequests.map(row=><tr key={row.id}><td>{row.full_name||"Apprenant"}</td><td>{row.username||"—"}</td><td>{row.email}</td><td>{fmt(row.created_at)}</td><td><button className="btn" disabled={busy} onClick={()=>void issuePassword(row.id)}>Générer un mot de passe</button></td></tr>)}</tbody></table></div>}</section>
  <section className="panel"><h2>Surveillance des candidats</h2><p className="muted">Actualisation automatique toutes les 15 secondes : connexions, progression, dernières activités et alertes.</p><div className="metrics"><div className="metric"><b>{rows.filter(r=>r.status==="in_progress").length}</b>En cours</div><div className="metric"><b>{rows.filter(r=>r.status==="completed").length}</b>Terminés</div><div className="metric"><b>{rows.reduce((n,r)=>n+Number(r.alert_count||0),0)}</b>Alertes enregistrées</div></div>
  <div className="tablewrap"><table><thead><tr><th>Formation / candidat</th><th>Statut</th><th>Début</th><th>Dernière activité</th><th>Progression</th><th>Alertes</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.attempt_id||r.course_id+"-"+i}><td><b>{r.course_title}</b><br/>{r.candidate_name||"Aucun candidat"}{r.candidate_email?<><br/><span className="muted">{r.candidate_email}</span></>:null}</td><td><span className={"status "+(r.status==="in_progress"?"active":r.status==="completed"?"completed":r.status==="expired"?"expired":"waiting")}>{r.status==="in_progress"?"En cours":r.status==="completed"?"Terminé":r.status==="expired"?"Temps écoulé":"En attente"}</span></td><td>{fmt(r.started_at)}</td><td>{fmt(r.last_seen_at)}</td><td>{r.answers_count||0}/20</td><td>{r.alert_count||0}</td></tr>)}</tbody></table></div>
  {rows.length===0&&<p className="muted">Aucune tentative enregistrée pour le moment.</p>}</section>

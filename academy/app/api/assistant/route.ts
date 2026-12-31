@@ -92,13 +92,13 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: credit, error: creditError } = await userClient.rpc("academy_consume_ai_credit");
-    if (creditError) {
+    if (creditError || !credit) {
       return NextResponse.json({ error: "La gestion des crédits IA n'est pas prête. Contacte l'administration." }, { status: 503 });
     }
-    if (!credit?.allowed) {
-      const message = credit?.reason === "daily_time_limit"
+    if (!credit.allowed) {
+      const message = credit.reason === "daily_time_limit"
         ? "Ton heure quotidienne d'utilisation de l'IA est terminée. Reviens demain."
-        : credit?.reason === "team_credits_empty"
+        : credit.reason === "team_credits_empty"
           ? "Le portefeuille IA de ton équipe n'a plus de crédits. Contacte le responsable."
           : "L'assistant IA est réservé aux membres d'un abonnement TEAM actif.";
       return NextResponse.json({ error: message, access: credit }, { status: 403 });

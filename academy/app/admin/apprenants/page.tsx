@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import {supabase} from "../../../lib/supabase";
 
@@ -10,7 +10,7 @@ export default function AdminStudentsPage(){
  const [email,setEmail]=useState("");
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
- const [credentials,setCredentials]=useState<Credentials|null>(null);
+ const [credentials,setCredentials]=useState<Credentials|null>(null);\n useEffect(()=>{let active=true;supabase.auth.getSession().then(async({data})=>{if(!data.session){router.replace("/");return}const {data:profile}=await supabase.from("profiles").select("role").eq("id",data.session.user.id).single();if(active&&profile?.role!=="admin")router.replace("/")});return()=>{active=false}},[router]);
  async function createStudent(e:React.FormEvent){
   e.preventDefault();setBusy(true);setError("");setCredentials(null);
   const {data:{session}}=await supabase.auth.getSession();
@@ -41,7 +41,7 @@ export default function AdminStudentsPage(){
      <input required minLength={3} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Ex. Jean Kouassi" style={field}/>
      <label style={{display:"block",fontWeight:700,margin:"16px 0 7px"}}>Adresse e-mail de l'apprenant</label>
      <input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="jean@example.com" style={field}/>
-     <button disabled={busy} style={{marginTop:18,border:0,borderRadius:10,padding:"13px 18px",background:"#1b5678",color:"white",fontWeight:700,cursor:"pointer",opacity:busy?.6:1}}>{busy?"Création en cours…":"Créer le compte et générer les accès"}</button>
+     <button disabled={busy} style={{marginTop:18,border:0,borderRadius:10,padding:"13px 18px",background:"#1b5678",color:"white",fontWeight:700,cursor:"pointer",opacity:busy ? 0.6 : 1}}>{busy?"Création en cours…":"Créer le compte et générer les accès"}</button>
     </form>
     {error&&<p style={{color:"#b42318",background:"#fff0ee",padding:12,borderRadius:9}}>{error}</p>}
    </section>

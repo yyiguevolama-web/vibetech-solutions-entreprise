@@ -119,7 +119,7 @@ export default function TeamSubscriptionsPage(){
  `}</style>
  <div className="wrap">
   <div className="top"><button className="btn" onClick={()=>router.push("/")}>← Retour à VibeTech</button><button className="btn" onClick={()=>void load()}>Actualiser</button></div>
-  <section className="hero"><h1>Abonnement TEAM — portefeuille commun</h1><p>Un seul abonnement pour les apprenants rattachés à l’équipe. Tous consomment le même solde de crédits Claude. Aucun abonnement individuel ne donne accès à l’IA.</p></section>
+  <section className="hero"><h1>Assistant IA VibeTech — portefeuille TEAM partagé</h1><p>Un seul abonnement pour les apprenants rattachés à l’équipe. Tous les membres consomment le même solde de crédits IA. L’accès est réservé aux membres d’une équipe TEAM active.</p></section>
   {error&&<div className="notice err">{error}</div>}{message&&<div className="notice">{message}</div>}
   {!loading&&<div className="metrics"><div className="metric"><strong>{activeTeams}</strong><span>Équipes actives</span></div><div className="metric"><strong>{teams.length}</strong><span>Portefeuilles créés</span></div><div className="metric"><strong>{members.length}</strong><span>Adhésions TEAM</span></div><div className="metric"><strong>1 h / jour</strong><span>Temps IA par membre</span></div></div>}
   <section className="panel"><h2>Créer un abonnement TEAM</h2><p className="muted">Après vérification manuelle du paiement, définis le portefeuille partagé et sa durée de validité. La durée est personnalisable de 1 à 365 jours.</p>

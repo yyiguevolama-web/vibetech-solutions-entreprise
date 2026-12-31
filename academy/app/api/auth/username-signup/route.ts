@@ -37,14 +37,14 @@ export async function POST(request:NextRequest){
   const {data:authData,error:authError}=await auth.auth.signInAnonymously();
   if(authError||!authData.user||!authData.session)return NextResponse.json({error:"L'accès sans mot de passe n'est pas activé dans Supabase. Active les connexions anonymes, puis réessaie."},{status:503});
   createdUserId=authData.user.id;
-  const {error:profileError}=await admin.from("profiles").insert({
+  const {error:profileError}=await admin.from("profiles").upsert({
    id:createdUserId,
    email:null,
    username,
    full_name:fullName,
    role:"member",
    job_title:"Étudiant"
-  });
+  },{onConflict:"id"});
   if(profileError){
    await admin.auth.admin.deleteUser(createdUserId);
    createdUserId=null;

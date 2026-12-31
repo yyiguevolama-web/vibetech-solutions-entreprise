@@ -9,11 +9,14 @@ export async function POST(request:NextRequest){
   const service=process.env.SUPABASE_SERVICE_ROLE_KEY;
   if(!url||!anon||!service)return NextResponse.json({error:"Service de connexion momentanément indisponible."},{status:503});
   const body=await request.json();
-  const username=typeof body.username==="string"?body.username.trim().toLowerCase():"";
+  const login=typeof body.username==="string"?body.username.trim().toLowerCase():"";
   const password=typeof body.password==="string"?body.password:"";
-  if(!/^[a-z0-9.]+$/.test(username)||!password)return NextResponse.json({error:"Identifiant ou mot de passe incorrect."},{status:400});
+  if(!login||login.length>254||!password)return NextResponse.json({error:"Identifiant ou mot de passe incorrect."},{status:400});
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:profile,error:profileError}=await admin.from("profiles").select("email").ilike("username",username).maybeSingle();
+  const profileQuery=admin.from("profiles").select("email");
+  const {data:profile,error:profileError}=login.includes("@")
+    ? await profileQuery.ilike("email",login).maybeSingle()
+    : await profileQuery.ilike("username",login).maybeSingle();
   if(profileError||!profile?.email)return NextResponse.json({error:"Identifiant ou mot de passe incorrect."},{status:401});
   const auth=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data,error}=await auth.auth.signInWithPassword({email:profile.email,password});
